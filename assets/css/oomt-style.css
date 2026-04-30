@@ -367,7 +367,6 @@
   -webkit-appearance: none;
   min-height: 46px;
   width: 100%;
-  border-radius: var(--oomt-form-radius);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235f6c82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
@@ -460,13 +459,10 @@
   padding: 10px 14px;
   margin-bottom: 10px;
   border: 1px solid var(--oomt-border);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.75);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
 .oomt-checkbox span,
@@ -478,13 +474,10 @@
 
 .oomt-checkbox:hover {
   border-color: rgba(37, 99, 235, 0.4);
-  background: rgba(37, 99, 235, 0.05);
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
 }
 
 .oomt-checkbox:focus-within {
   border-color: var(--oomt-form-border-focus);
-  box-shadow: var(--oomt-form-ring);
 }
 
 .oomt-checkbox input[type="checkbox"] {
@@ -498,6 +491,10 @@
   accent-color: var(--oomt-accent);
 }
 
+.oomt-option-grid .oomt-checkbox {
+  margin-bottom: 0;
+}
+
 .oomt-action-row {
   display: flex;
   align-items: center;
@@ -507,7 +504,6 @@
 }
 
 .oomt-result-wrap,
-.oomt-live-preview,
 .oomt-result-html,
 .oomt-subnet-summary,
 .oomt-explanation,
@@ -538,13 +534,18 @@
   display: none !important;
 }
 
-.oomt-live-preview {
-  min-height: 48px;
+.oomt-morse-mode-group {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
 }
 
-.oomt-live-preview.is-error {
-  border-color: rgba(180, 35, 24, 0.28);
-  color: var(--oomt-danger);
+.oomt-morse-mode-options {
+  margin-bottom: 0;
+}
+
+.oomt-morse-mode-options .oomt-checkbox {
+  margin-bottom: 0;
 }
 
 .oomt-subnet-field-grid,
@@ -757,7 +758,6 @@
   font-weight: 700;
   font-family: inherit;
   color: var(--oomt-muted);
-  font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   background: rgba(37, 99, 235, 0.04);
@@ -776,12 +776,10 @@
   max-width: 100%;
   white-space: normal;
   word-break: break-word;
-  font-size: 0.9rem;
 }
 
 .oomt-subnet-divide-results p {
   margin: 0 0 10px;
-  font-size: 0.9rem;
   color: var(--oomt-muted);
 }
 
@@ -853,14 +851,17 @@
 .oomt-theme-dark .oomt-tool-card,
 .oomt-theme-dark .oomt-tabs-nav,
 .oomt-theme-dark .oomt-result-wrap,
-.oomt-theme-dark .oomt-live-preview,
 .oomt-theme-dark .oomt-result-html,
 .oomt-theme-dark .oomt-subnet-summary,
 .oomt-theme-dark .oomt-explanation,
 .oomt-theme-dark .oomt-result-field,
-.oomt-theme-dark .oomt-tab-empty,
-.oomt-theme-dark .oomt-checkbox {
+.oomt-theme-dark .oomt-tab-empty {
   background: rgba(15, 23, 42, 0.84);
+  border-color: var(--oomt-border);
+  color: var(--oomt-text);
+}
+
+.oomt-theme-dark .oomt-checkbox {
   border-color: var(--oomt-border);
   color: var(--oomt-text);
 }

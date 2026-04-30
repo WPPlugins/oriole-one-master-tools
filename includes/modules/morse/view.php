@@ -11,9 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<span class="oomt-tool-kicker"><?php esc_html_e( 'Encoding Utility', 'oriole-one-master-tools' ); ?></span>
-		<h3><?php esc_html_e( 'Morse Converter', 'oriole-one-master-tools' ); ?></h3>
-		<p><?php esc_html_e( 'Convert plain text to Morse code and back with one click.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php echo esc_html__( 'Convert text to Morse code and decode Morse instantly. Simple, fast, and accurate Morse code translator for learning, communication, and fun.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="morse" novalidate>
@@ -21,21 +19,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-text' ); ?>"><?php esc_html_e( 'Enter text or Morse code', 'oriole-one-master-tools' ); ?></label>
 		<textarea id="<?php echo esc_attr( $instance_id . '-text' ); ?>" name="text" rows="6" class="oomt-input-text oomt-morse-source" placeholder="<?php echo esc_attr__( 'Type here...', 'oriole-one-master-tools' ); ?>" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>"></textarea>
 
-		<div class="oomt-grid two-col">
-			<div>
-				<label for="<?php echo esc_attr( $instance_id . '-direction' ); ?>"><?php esc_html_e( 'Conversion mode', 'oriole-one-master-tools' ); ?></label>
-				<select id="<?php echo esc_attr( $instance_id . '-direction' ); ?>" name="direction">
-					<option value="text_to_morse" <?php selected( $default_mode, 'text_to_morse' ); ?>><?php esc_html_e( 'Text → Morse', 'oriole-one-master-tools' ); ?></option>
-					<option value="morse_to_text" <?php selected( $default_mode, 'morse_to_text' ); ?>><?php esc_html_e( 'Morse → Text', 'oriole-one-master-tools' ); ?></option>
-				</select>
+		<fieldset class="oomt-morse-mode-group" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>">
+			<legend class="oomt-label"><?php esc_html_e( 'Conversion mode', 'oriole-one-master-tools' ); ?></legend>
+			<div class="oomt-option-grid oomt-morse-mode-options">
+				<label class="oomt-checkbox" for="<?php echo esc_attr( $instance_id . '-direction-text-to-morse' ); ?>">
+					<input id="<?php echo esc_attr( $instance_id . '-direction-text-to-morse' ); ?>" type="radio" name="direction" value="text_to_morse" <?php checked( $default_mode, 'text_to_morse' ); ?> />
+					<span class="oomt-checkbox-text"><?php esc_html_e( 'Text → Morse', 'oriole-one-master-tools' ); ?></span>
+				</label>
+				<label class="oomt-checkbox" for="<?php echo esc_attr( $instance_id . '-direction-morse-to-text' ); ?>">
+					<input id="<?php echo esc_attr( $instance_id . '-direction-morse-to-text' ); ?>" type="radio" name="direction" value="morse_to_text" <?php checked( $default_mode, 'morse_to_text' ); ?> />
+					<span class="oomt-checkbox-text"><?php esc_html_e( 'Morse → Text', 'oriole-one-master-tools' ); ?></span>
+				</label>
 			</div>
-			<?php if ( $show_live_preview ) : ?>
-				<div class="oomt-live-preview-wrap">
-					<span class="oomt-label"><?php esc_html_e( 'Live preview', 'oriole-one-master-tools' ); ?></span>
-					<div class="oomt-live-preview" aria-live="polite"><?php esc_html_e( 'Preview updates as you type.', 'oriole-one-master-tools' ); ?></div>
-				</div>
-			<?php endif; ?>
-		</div>
+		</fieldset>
 
 		<div class="oomt-action-row">
 			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Convert', 'oriole-one-master-tools' ); ?></button>

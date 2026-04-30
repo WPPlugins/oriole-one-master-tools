@@ -2,19 +2,6 @@
   'use strict';
 
   var config = window.OOMTData || {};
-  var morseMap = {
-    A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....',
-    I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.',
-    Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-',
-    Y: '-.--', Z: '--..', 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-',
-    5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.', '.': '.-.-.-', ',': '--..--',
-    '?': '..--..', '!': '-.-.--', ':': '---...', ';': '-.-.-.', '-': '-....-', '/': '-..-.',
-    '(': '-.--.', ')': '-.--.-', '&': '.-...', '=': '-...-', '+': '.-.-.', '@': '.--.-.'
-  };
-  var reverseMorseMap = Object.keys(morseMap).reduce(function (acc, key) {
-    acc[morseMap[key]] = key;
-    return acc;
-  }, {});
   var debounceMap = new WeakMap();
 
   function escapeHtml(value) {
@@ -259,102 +246,6 @@
     }
   }
 
-  function normalizeMorsePreviewInput(value) {
-    return String(value || '')
-      .replace(/\|/g, ' / ')
-      .replace(/\r?\n+/g, ' / ')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-  }
-
-  function decodeMorsePreview(value) {
-    var normalized = normalizeMorsePreviewInput(value);
-
-    if (!normalized) {
-      return {
-        text: config.previewIdle || 'Preview updates as you type.',
-        isError: false
-      };
-    }
-
-    if (/[^.\-\/\s]/.test(normalized)) {
-      return {
-        text: config.previewInvalid || 'Invalid Morse input. Use only dots, dashes, spaces, and / between words.',
-        isError: true
-      };
-    }
-
-    var hasUnknownToken = false;
-    var decoded = normalized.split(/\s*\/\s*/).map(function (word) {
-      return word.trim().split(/\s+/).map(function (token) {
-        if (!token) {
-          return '';
-        }
-
-        if (reverseMorseMap[token]) {
-          return reverseMorseMap[token];
-        }
-
-        hasUnknownToken = true;
-        return '?';
-      }).join('');
-    }).join(' ');
-
-    if (hasUnknownToken) {
-      return {
-        text: (decoded || '?') + ' — ' + (config.previewPartial || 'Some symbols could not be decoded.'),
-        isError: true
-      };
-    }
-
-    return {
-      text: decoded || (config.previewIdle || 'Preview updates as you type.'),
-      isError: false
-    };
-  }
-
-  function previewMorse(form) {
-    var source = form.querySelector('.oomt-morse-source');
-    var preview = form.querySelector('.oomt-live-preview');
-    var direction = form.querySelector('[name="direction"]');
-
-    if (!source || !preview || !direction) {
-      return;
-    }
-
-    var value = source.value || '';
-    preview.classList.remove('is-error');
-
-    if (!value.trim()) {
-      preview.textContent = config.previewIdle || 'Preview updates as you type.';
-      return;
-    }
-
-    if (direction.value === 'morse_to_text') {
-      var decoded = decodeMorsePreview(value);
-      preview.textContent = decoded.text;
-      preview.classList.toggle('is-error', !!decoded.isError);
-      return;
-    }
-
-    var hasUnknownCharacter = false;
-    var converted = value.toUpperCase().split('').map(function (char) {
-      if (/\s/.test(char)) {
-        return '/';
-      }
-
-      if (morseMap[char]) {
-        return morseMap[char];
-      }
-
-      hasUnknownCharacter = true;
-      return '?';
-    }).join(' ').replace(/(?:\s*\/\s*){2,}/g, ' / ');
-
-    preview.textContent = converted || (config.previewIdle || 'Preview updates as you type.');
-    preview.classList.toggle('is-error', hasUnknownCharacter);
-  }
-
   function scheduleSubnetCalculation(form) {
     var existingTimer = debounceMap.get(form);
     if (existingTimer) {
@@ -435,12 +326,6 @@
       panel.hidden = !isActive;
     });
 
-    // Refresh Morse live preview when its panel becomes visible.
-    var activePanel = wrapper.querySelector('.oomt-tab-panel[data-panel="' + target + '"]');
-    if (activePanel) {
-      var morseForm = activePanel.querySelector('.oomt-form[data-tool="morse"]');
-      if (morseForm) { previewMorse(morseForm); }
-    }
   }
 
   function initializeWrappers() {
@@ -489,57 +374,6 @@
   document.addEventListener('input', function (event) {
     if (event.target.classList.contains('oomt-tool-search')) {
       filterTools(event.target);
-      return;
-    }
-
-    var form = event.target.closest('.oomt-form');
-    if (!form) {
-      return;
-    }
-
-    if (form.getAttribute('data-tool') === 'morse') {
-      previewMorse(form);
-    }
-
-    if (form.getAttribute('data-tool') === 'subnet' && (event.target.name === 'ip' || event.target.name === 'cidr')) {
-      scheduleSubnetCalculation(form);
-    }
-  });
-
-  document.addEventListener('change', function (event) {
-    var form = event.target.closest('.oomt-form');
-    if (!form) {
-      return;
-    }
-
-    if (form.getAttribute('data-tool') === 'morse') {
-      previewMorse(form);
-    }
-
-    if (form.getAttribute('data-tool') === 'subnet' && (event.target.name === 'explain' || event.target.name === 'cidr')) {
-      scheduleSubnetCalculation(form);
-    }
-  });
-
-  document.addEventListener('paste', function (event) {
-    var form = event.target.closest('.oomt-form');
-    if (!form || form.getAttribute('data-tool') !== 'morse') {
-      return;
-    }
-
-    window.setTimeout(function () {
-      previewMorse(form);
-    }, 0);
-  });
-
-  document.addEventListener('keyup', function (event) {
-    var form = event.target.closest('.oomt-form');
-    if (!form) {
-      return;
-    }
-
-    if (form.getAttribute('data-tool') === 'morse' && event.target.classList.contains('oomt-morse-source')) {
-      previewMorse(form);
     }
   });
 
@@ -557,8 +391,4 @@
   });
 
   initializeWrappers();
-
-  document.querySelectorAll('.oomt-form[data-tool="morse"]').forEach(function (form) {
-    previewMorse(form);
-  });
 })();

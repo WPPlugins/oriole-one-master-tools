@@ -11,9 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<span class="oomt-tool-kicker"><?php esc_html_e( 'Network Utility', 'oriole-one-master-tools' ); ?></span>
-		<h3><?php esc_html_e( 'Divide Network into Subnets', 'oriole-one-master-tools' ); ?></h3>
-		<p><?php esc_html_e( 'Split a CIDR network into equal subnets and review the result in a clean, readable layout.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'Split large IP networks into smaller subnets with ease. Calculate subnet ranges, masks, and host allocations for efficient network planning.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-divide-form" data-action="oomt_subnet_divide" novalidate>
@@ -30,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="oomt-action-row">
-			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Divide', 'oriole-one-master-tools' ); ?></button>
+			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Split', 'oriole-one-master-tools' ); ?></button>
 			<span class="oomt-spinner" hidden aria-hidden="true"></span>
 			<div id="<?php echo esc_attr( $instance_id . '-message' ); ?>" class="oomt-message" aria-live="polite" aria-atomic="true" role="status"></div>
 		</div>

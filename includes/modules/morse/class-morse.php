@@ -153,7 +153,6 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 		$instance_id       = wp_unique_id( 'oomt-morse-' );
 		$embedded          = (bool) $embedded;
 		$default_mode      = class_exists( 'OOMT_Admin_Settings' ) ? OOMT_Admin_Settings::get_setting( 'morse_default_mode', 'text_to_morse' ) : 'text_to_morse';
-		$show_live_preview = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'morse_live_preview', 1 ) : true;
 		$theme_class       = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();

@@ -11,9 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<span class="oomt-tool-kicker"><?php esc_html_e( 'Domain Insight', 'oriole-one-master-tools' ); ?></span>
-		<h3><?php esc_html_e( 'DNS Record Tool', 'oriole-one-master-tools' ); ?></h3>
-		<p><?php esc_html_e( 'Look up safe public DNS records using WordPress-compatible server-side resolution.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'Look up DNS records for any domain. Instantly check A, MX, TXT, NS, and CNAME records with this fast and reliable DNS lookup tool.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="dns" data-action="oomt_dns_lookup" novalidate>
@@ -36,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="oomt-action-row">
-			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Look Up DNS', 'oriole-one-master-tools' ); ?></button>
+			<button type="submit" class="oomt-btn"><?php esc_html_e( 'DNS Lookup', 'oriole-one-master-tools' ); ?></button>
 			<span class="oomt-spinner" hidden aria-hidden="true"></span>
 			<div id="<?php echo esc_attr( $instance_id . '-message' ); ?>" class="oomt-message" aria-live="polite" aria-atomic="true" role="status"></div>
 		</div>

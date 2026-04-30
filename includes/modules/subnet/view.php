@@ -11,9 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<span class="oomt-tool-kicker"><?php esc_html_e( 'Network Utility', 'oriole-one-master-tools' ); ?></span>
-		<h3><?php esc_html_e( 'Subnet Calculator', 'oriole-one-master-tools' ); ?></h3>
-		<p><?php esc_html_e( 'Calculate core subnet values with an optional binary walkthrough.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'Quickly calculate IP subnets, CIDR notation, network address, broadcast, and usable host ranges. Fast and accurate IPv4 subnet calculator for networking and DevOps tasks.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="subnet" data-action="oomt_subnet_calculate" novalidate>

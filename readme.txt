@@ -5,7 +5,7 @@ Tags: utilities, dns, subnet, morse, hash
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,11 @@ The plugin is designed to process the request and return the result without crea
 5. Combined tools view using the all-in-one shortcode.
 
 == Changelog ==
+
+= 1.0.1 =
+* Refined module UI copy and headers for cleaner, more consistent tool cards.
+* Improved subnet workflows by reducing unintended live interactions and clarifying action-driven behavior.
+* Updated Morse converter experience with simplified mode selection and live preview removal.
 
 = 1.0.0 =
 * Initial stable release.

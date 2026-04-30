@@ -109,9 +109,6 @@ class OOMT_Assets {
 				'lightModeText'  => __( 'Light mode', 'oriole-one-master-tools' ),
 				'darkModeText'   => __( 'Dark mode', 'oriole-one-master-tools' ),
 				'errorText'      => __( 'Something went wrong. Please try again.', 'oriole-one-master-tools' ),
-				'previewIdle'    => __( 'Preview updates as you type.', 'oriole-one-master-tools' ),
-				'previewInvalid' => __( 'Invalid Morse input. Use only dots, dashes, spaces, and / between words.', 'oriole-one-master-tools' ),
-				'previewPartial' => __( 'Some symbols could not be decoded.', 'oriole-one-master-tools' ),
 				'resultsUpdated' => __( 'Results updated.', 'oriole-one-master-tools' ),
 			)
 		);
