@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<p><?php esc_html_e( 'Quickly calculate IP subnets, CIDR notation, network address, broadcast, and usable host ranges. Fast and accurate IPv4 subnet calculator for networking and DevOps tasks.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'Calculate IP subnet ranges, CIDR notation, subnet masks, usable hosts, broadcast addresses, and network details instantly with this free IP Subnet Calculator. Perfect for network engineers, students, and IT professionals, the tool helps simplify IPv4 subnetting and network planning for routers, VLANs, and enterprise infrastructure.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="subnet" data-action="oomt_subnet_calculate" novalidate>

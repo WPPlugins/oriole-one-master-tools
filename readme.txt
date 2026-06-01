@@ -3,25 +3,25 @@ Contributors: rashidsharafat
 Donate link:
 Tags: utilities, dns, subnet, morse, hash
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A practical collection of WordPress utility tools for Morse conversion, subnet calculation, DNS lookup, text cleaning, and hash generation.
+A practical set of WordPress utility tools for Morse conversion, subnet calculation, subnet splitting, DNS lookup, text cleaning, and hash generation.
 
 == Description ==
 
-Oriole One Master Tools adds a set of lightweight utilities to your WordPress site through simple shortcodes and a centralized admin settings page.
+Oriole One Master Tools provides a clean collection of lightweight utilities through simple shortcodes and a centralized admin settings page.
 
-These tools are designed for websites that need quick technical helpers without installing multiple plugins.
+The plugin is designed for sites that need reliable technical helpers without installing multiple separate plugins.
 
 = Features =
 
 * Morse code converter for text-to-Morse and Morse-to-text workflows
 * IPv4 subnet calculator with optional bit-level explanation
-* Network subnet divider for splitting CIDR ranges into equal subnets
+* Subnet Split Calculator for dividing CIDR ranges into equal subnets
 * Text cleaner for removing HTML, CSS fragments, and noisy characters
 * Hash generator for common text-based hashes such as MD5, SHA1, SHA256, and SHA512
 * Safe public DNS lookup tool for A, AAAA, MX, TXT, and CNAME records
@@ -108,6 +108,11 @@ The plugin is designed to process the request and return the result without crea
 5. Combined tools view using the all-in-one shortcode.
 
 == Changelog ==
+
+= 1.0.2 =
+* Updated tool introduction text for clearer, more user-friendly guidance.
+* Improved Subnet Split Calculator result wording and table labels for better readability.
+* Refined readme language and release metadata for consistency.
 
 = 1.0.1 =
 * Refined module UI copy and headers for cleaner, more consistent tool cards.

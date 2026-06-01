@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<p><?php echo esc_html__( 'Convert text to Morse code and decode Morse instantly. Simple, fast, and accurate Morse code translator for learning, communication, and fun.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php echo esc_html__( 'Convert text to Morse code and decode Morse code back into text instantly with this free Morse Code Translator. Useful for learning Morse code, educational activities, radio communication practice, and fun encoding tasks, the tool provides fast and accurate translations directly in your browser.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="morse" novalidate>
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<textarea id="<?php echo esc_attr( $instance_id . '-text' ); ?>" name="text" rows="6" class="oomt-input-text oomt-morse-source" placeholder="<?php echo esc_attr__( 'Type here...', 'oriole-one-master-tools' ); ?>" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>"></textarea>
 
 		<fieldset class="oomt-morse-mode-group" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>">
-			<legend class="oomt-label"><?php esc_html_e( 'Conversion mode', 'oriole-one-master-tools' ); ?></legend>
+			<label class="oomt-label"><?php esc_html_e( 'Conversion mode', 'oriole-one-master-tools' ); ?></label>
 			<div class="oomt-option-grid oomt-morse-mode-options">
 				<label class="oomt-checkbox" for="<?php echo esc_attr( $instance_id . '-direction-text-to-morse' ); ?>">
 					<input id="<?php echo esc_attr( $instance_id . '-direction-text-to-morse' ); ?>" type="radio" name="direction" value="text_to_morse" <?php checked( $default_mode, 'text_to_morse' ); ?> />

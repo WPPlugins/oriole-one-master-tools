@@ -358,24 +358,25 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 
 		$subnets = array();
 		$html    = '<div class="oomt-subnet-summary">';
-		$html   .= '<p>' . esc_html__( 'Subnet division completed successfully.', 'oriole-one-master-tools' ) . '</p>';
+		$html   .= '<p>' . esc_html__( 'Subnet split completed successfully.', 'oriole-one-master-tools' ) . '</p>';
 		$html   .= '<ul>';
-		$html   .= '<li><strong>' . esc_html__( 'Requested subnets:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $actual_count ) . '</li>';
+		$html   .= '<li><strong>' . esc_html__( 'Subnets requested:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $actual_count ) . '</li>';
 		$html   .= '<li><strong>' . esc_html__( 'New subnet mask:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( $new_mask_ip . ' (/' . $new_cidr . ')' ) . '</li>';
-		$html   .= '<li><strong>' . esc_html__( 'Addresses per subnet:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $addresses_per_subnet ) . '</li>';
+		$html   .= '<li><strong>' . esc_html__( 'Total addresses per subnet:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $addresses_per_subnet ) . '</li>';
 		$html   .= '<li><strong>' . esc_html__( 'Usable hosts per subnet:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $usable ) . '</li>';
 		$html   .= '</ul></div>';
 		$html   .= '<div class="oomt-subnet-divide-results">';
 		/* translators: %1$d: actual number of subnets created, %2$d: new CIDR mask, %3$d: usable hosts per subnet. */
-		$subnet_count_message = sprintf( __( '%1$d subnets created with mask /%2$d — %3$d usable hosts each.', 'oriole-one-master-tools' ), $actual_count, $new_cidr, $usable );
+		$subnet_count_message = sprintf( __( '%1$d subnets created with /%2$d mask. Each subnet supports %3$d usable hosts.', 'oriole-one-master-tools' ), $actual_count, $new_cidr, $usable );
+		$html   .= '<h3>' . esc_html__( 'Subnet Split Results', 'oriole-one-master-tools' ) . '</h3>';
 		$html   .= '<p>' . esc_html( $subnet_count_message ) . '</p>';
 		$html   .= '<table class="oomt-divide-table"><thead><tr>';
 		$html   .= '<th scope="col">' . esc_html__( '#', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Network', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'First IP', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Last IP', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Broadcast', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Hosts', 'oriole-one-master-tools' ) . '</th>';
+		$html   .= '<th scope="col">' . esc_html__( 'Network (CIDR)', 'oriole-one-master-tools' ) . '</th>';
+		$html   .= '<th scope="col">' . esc_html__( 'First Usable IP', 'oriole-one-master-tools' ) . '</th>';
+		$html   .= '<th scope="col">' . esc_html__( 'Last Usable IP', 'oriole-one-master-tools' ) . '</th>';
+		$html   .= '<th scope="col">' . esc_html__( 'Broadcast IP', 'oriole-one-master-tools' ) . '</th>';
+		$html   .= '<th scope="col">' . esc_html__( 'Usable Hosts', 'oriole-one-master-tools' ) . '</th>';
 		$html   .= '</tr></thead><tbody>';
 
 		$summary_lines = array(
