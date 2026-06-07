@@ -29,6 +29,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<li><code>[oomt_clean]</code></li>
 			<li><code>[oomt_hash]</code></li>
 			<li><code>[oomt_dns]</code></li>
+			<li><code>[oomt_text_compare]</code></li>
+			<li><code>[oomt_password_generator]</code></li>
+			<li><code>[oomt_public_ip]</code></li>
+			<li><code>[oomt_ip_lookup]</code></li>
 			<li><code>[oomt_tools]</code></li>
 		</ul>
 	</div>

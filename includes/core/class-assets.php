@@ -108,6 +108,10 @@ class OOMT_Assets {
 				'workingText'    => __( 'Working…', 'oriole-one-master-tools' ),
 				'lightModeText'  => __( 'Light mode', 'oriole-one-master-tools' ),
 				'darkModeText'   => __( 'Dark mode', 'oriole-one-master-tools' ),
+				'strengthWeak'   => __( 'Weak', 'oriole-one-master-tools' ),
+				'strengthFair'   => __( 'Fair', 'oriole-one-master-tools' ),
+				'strengthStrong' => __( 'Strong', 'oriole-one-master-tools' ),
+				'strengthVeryStrong' => __( 'Very Strong', 'oriole-one-master-tools' ),
 				'errorText'      => __( 'Something went wrong. Please try again.', 'oriole-one-master-tools' ),
 				'resultsUpdated' => __( 'Results updated.', 'oriole-one-master-tools' ),
 			)

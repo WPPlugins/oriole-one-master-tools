@@ -114,6 +114,96 @@
     setMessage(form, '', false);
   }
 
+  function resetToolForm(form) {
+    var htmlBox = form.querySelector('.oomt-result-html');
+
+    form.reset();
+
+    form.querySelectorAll('.oomt-result-output').forEach(function (field) {
+      field.value = '';
+    });
+
+    form.querySelectorAll('[data-output]').forEach(function (field) {
+      if ('value' in field) {
+        field.value = '';
+      } else {
+        field.textContent = '';
+      }
+    });
+
+    if (htmlBox) {
+      htmlBox.innerHTML = '';
+      toggleResultHtml(form, false);
+    }
+
+    setMessage(form, '', false);
+    refreshPasswordUI(form);
+  }
+
+  function estimatePasswordStrength(form) {
+    var lengthField = form.querySelector('[name="length"]');
+    var length = Number(lengthField ? lengthField.value : 0);
+    var selected = 0;
+    var badge = form.querySelector('.oomt-password-strength-badge');
+
+    if (!badge || !length) {
+      return;
+    }
+
+    ['include_uppercase', 'include_lowercase', 'include_numbers', 'include_symbols'].forEach(function (name) {
+      var input = form.querySelector('[name="' + name + '"]');
+      if (input && input.checked) {
+        selected += 1;
+      }
+    });
+
+    var score = 1;
+    var label = config.strengthWeak || 'Weak';
+    if (selected === 0 || length < 8) {
+      score = 1;
+      label = config.strengthWeak || 'Weak';
+    } else if (length >= 40 && selected >= 3) {
+      score = 4;
+      label = config.strengthVeryStrong || 'Very Strong';
+    } else if (length >= 24 && selected >= 3) {
+      score = 3;
+      label = config.strengthStrong || 'Strong';
+    } else if (length >= 12 && selected >= 2) {
+      score = 2;
+      label = config.strengthFair || 'Fair';
+    }
+
+    badge.textContent = label;
+    badge.setAttribute('data-score', String(score));
+  }
+
+  function syncPasswordLength(form) {
+    var number = form.querySelector('[data-password-length-number]');
+
+    if (!number) {
+      return;
+    }
+
+    var parsed = Number(number.value);
+
+    if (Number.isNaN(parsed)) {
+      parsed = 16;
+    }
+
+    parsed = Math.max(8, Math.min(128, parsed));
+    number.value = String(parsed);
+    estimatePasswordStrength(form);
+  }
+
+  function refreshPasswordUI(form) {
+    if (!form || !form.classList.contains('oomt-password-form')) {
+      return;
+    }
+
+    syncPasswordLength(form);
+    estimatePasswordStrength(form);
+  }
+
   function hasReadySubnetInput(form) {
     var ipField = form.querySelector('[name="ip"]');
     var cidrField = form.querySelector('[name="cidr"]');
@@ -359,6 +449,10 @@
         button.setAttribute('data-tooltip', 'Copy result');
       }
     });
+
+    document.querySelectorAll('.oomt-password-form').forEach(function (form) {
+      refreshPasswordUI(form);
+    });
   }
 
   document.addEventListener('submit', function (event) {
@@ -374,6 +468,21 @@
   document.addEventListener('input', function (event) {
     if (event.target.classList.contains('oomt-tool-search')) {
       filterTools(event.target);
+      return;
+    }
+
+    var passwordForm = event.target.closest('.oomt-password-form');
+    if (!passwordForm) {
+      return;
+    }
+
+    if (event.target.matches('[data-password-length-number]')) {
+      syncPasswordLength(passwordForm);
+      return;
+    }
+
+    if (event.target.matches('[name="include_uppercase"], [name="include_lowercase"], [name="include_numbers"], [name="include_symbols"]')) {
+      estimatePasswordStrength(passwordForm);
     }
   });
 
@@ -387,6 +496,15 @@
     var copyButton = event.target.closest('.oomt-copy-btn');
     if (copyButton) {
       copyResult(copyButton);
+      return;
+    }
+
+    var resetButton = event.target.closest('[data-oomt-reset]');
+    if (resetButton) {
+      var form = resetButton.closest('.oomt-form');
+      if (form) {
+        resetToolForm(form);
+      }
     }
   });
 

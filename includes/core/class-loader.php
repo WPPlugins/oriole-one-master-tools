@@ -89,12 +89,20 @@ class OOMT_Loader {
 			'cleaner'        => new OOMT_Cleaner_Module( $this->assets, $this->security ),
 			'hash'           => new OOMT_Hash_Module( $this->assets, $this->security ),
 			'dns'            => new OOMT_DNS_Module( $this->assets, $this->security ),
+			'text_compare'   => new OOMT_Text_Compare_Module( $this->assets, $this->security ),
+			'password'       => new OOMT_Password_Generator_Module( $this->assets, $this->security ),
+			'public_ip'      => new OOMT_Public_IP_Module( $this->assets, $this->security ),
+			'ip_lookup'      => new OOMT_IP_Lookup_Module( $this->assets, $this->security ),
 		);
 		$this->ajax     = new OOMT_Ajax( $this->modules, $this->security );
 		$this->ajax_handlers = array(
 			new OOMT_Subnet_Ajax( $this->modules['subnet'], $this->security ),
 			new OOMT_Hash_Ajax( $this->modules['hash'], $this->security ),
 			new OOMT_DNS_Ajax( $this->modules['dns'], $this->security ),
+			new OOMT_Text_Compare_Ajax( $this->modules['text_compare'], $this->security ),
+			new OOMT_Password_Generator_Ajax( $this->modules['password'], $this->security ),
+			new OOMT_Public_IP_Ajax( $this->modules['public_ip'], $this->security ),
+			new OOMT_IP_Lookup_Ajax( $this->modules['ip_lookup'], $this->security ),
 		);
 
 		if ( is_admin() && ! wp_doing_ajax() ) {
@@ -126,6 +134,14 @@ class OOMT_Loader {
 		require_once OOMT_PATH . 'includes/modules/hash/ajax-hash.php';
 		require_once OOMT_PATH . 'includes/modules/dns/class-dns.php';
 		require_once OOMT_PATH . 'includes/modules/dns/ajax-dns.php';
+		require_once OOMT_PATH . 'includes/modules/text-compare/class-text-compare.php';
+		require_once OOMT_PATH . 'includes/modules/text-compare/ajax-text-compare.php';
+		require_once OOMT_PATH . 'includes/modules/password-generator/class-password-generator.php';
+		require_once OOMT_PATH . 'includes/modules/password-generator/ajax-password-generator.php';
+		require_once OOMT_PATH . 'includes/modules/public-ip/class-public-ip.php';
+		require_once OOMT_PATH . 'includes/modules/public-ip/ajax-public-ip.php';
+		require_once OOMT_PATH . 'includes/modules/ip-lookup/class-ip-lookup.php';
+		require_once OOMT_PATH . 'includes/modules/ip-lookup/ajax-ip-lookup.php';
 	}
 
 	/**
@@ -157,6 +173,10 @@ class OOMT_Loader {
 			'cleaner'        => __( 'Cleaner', 'oriole-one-master-tools' ),
 			'hash'           => __( 'Hash', 'oriole-one-master-tools' ),
 			'dns'            => __( 'DNS', 'oriole-one-master-tools' ),
+			'text_compare'   => __( 'Text Compare', 'oriole-one-master-tools' ),
+			'password'       => __( 'Password', 'oriole-one-master-tools' ),
+			'public_ip'      => __( 'Public IP', 'oriole-one-master-tools' ),
+			'ip_lookup'      => __( 'IP Lookup', 'oriole-one-master-tools' ),
 		);
 
 		foreach ( $this->modules as $key => $module ) {
@@ -179,6 +199,10 @@ class OOMT_Loader {
 			'cleaner'        => __( 'Content cleanup', 'oriole-one-master-tools' ),
 			'hash'           => __( 'Security & integrity', 'oriole-one-master-tools' ),
 			'dns'            => __( 'Domain diagnostics', 'oriole-one-master-tools' ),
+			'text_compare'   => __( 'Content comparison', 'oriole-one-master-tools' ),
+			'password'       => __( 'Credential generation', 'oriole-one-master-tools' ),
+			'public_ip'      => __( 'Connection diagnostics', 'oriole-one-master-tools' ),
+			'ip_lookup'      => __( 'Geo & ISP intelligence', 'oriole-one-master-tools' ),
 		);
 
 		ob_start();

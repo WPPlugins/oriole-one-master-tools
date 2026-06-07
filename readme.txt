@@ -5,11 +5,11 @@ Tags: utilities, dns, subnet, morse, hash
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A practical set of WordPress utility tools for Morse conversion, subnet calculation, subnet splitting, DNS lookup, text cleaning, and hash generation.
+WordPress utility suite for Morse, subnet, DNS, text cleaning, hash, text compare, password generation, public IP, and IP lookup tools.
 
 == Description ==
 
@@ -25,6 +25,10 @@ The plugin is designed for sites that need reliable technical helpers without in
 * Text cleaner for removing HTML, CSS fragments, and noisy characters
 * Hash generator for common text-based hashes such as MD5, SHA1, SHA256, and SHA512
 * Safe public DNS lookup tool for A, AAAA, MX, TXT, and CNAME records
+* Text compare checker with side-by-side compare, case/whitespace options, and copy-ready output
+* Secure password generator with configurable length, character sets, and batch generation
+* What is My Public IP tool with IPv4/IPv6 visibility and ISP/location details
+* IP lookup tool for country, region, city, ISP, ASN, timezone, and coordinates
 * Combined tabbed tools view through a single shortcode
 * Admin settings for default behavior, conditional asset loading, AJAX control, and optional dark mode
 
@@ -36,6 +40,10 @@ The plugin is designed for sites that need reliable technical helpers without in
 * [oomt_clean]
 * [oomt_hash]
 * [oomt_dns]
+* [oomt_text_compare]
+* [oomt_password_generator]
+* [oomt_public_ip]
+* [oomt_ip_lookup]
 * [oomt_tools]
 
 == Installation ==
@@ -73,7 +81,7 @@ By default, the main modules are enabled, AJAX support is turned on, and plugin 
 
 = What does this plugin do? =
 
-It provides several utility tools inside WordPress, including Morse conversion, subnet calculation, subnet division, text cleaning, hashing, and DNS lookups.
+It provides several utility tools inside WordPress, including Morse conversion, subnet calculation, subnet division, text cleaning, hashing, DNS lookups, text comparison, secure password generation, public IP detection, and IP lookup.
 
 = Do I need technical knowledge to use it? =
 
@@ -81,7 +89,7 @@ No. Most users only need to activate the plugin, choose a shortcode, and place i
 
 = Which shortcodes are available? =
 
-You can use [oomt_morse], [oomt_subnet], [oomt_subnet_divider], [oomt_clean], [oomt_hash], [oomt_dns], or [oomt_tools].
+You can use [oomt_morse], [oomt_subnet], [oomt_subnet_divider], [oomt_clean], [oomt_hash], [oomt_dns], [oomt_text_compare], [oomt_password_generator], [oomt_public_ip], [oomt_ip_lookup], or [oomt_tools].
 
 = Why is a tool not showing on my site? =
 
@@ -108,6 +116,13 @@ The plugin is designed to process the request and return the result without crea
 5. Combined tools view using the all-in-one shortcode.
 
 == Changelog ==
+
+= 2.0.0 =
+* Added the Text Compare module.
+* Added the Password Generator module.
+* Added the What Is My Public IP Address module.
+* Added the IP Lookup module.
+* Updated release metadata and version to 2.0.0.
 
 = 1.0.2 =
 * Updated tool introduction text for clearer, more user-friendly guidance.

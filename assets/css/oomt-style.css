@@ -15,6 +15,118 @@
   --oomt-form-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
+.oomt-diff-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oomt-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.oomt-diff-col h4 {
+  margin: 0 0 8px;
+}
+
+.oomt-diff-lines {
+  border: 1px solid var(--oomt-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.oomt-diff-line {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 13px;
+}
+
+.oomt-diff-line:last-child {
+  border-bottom: 0;
+}
+
+.oomt-diff-line-no {
+  color: var(--oomt-muted);
+}
+
+.oomt-diff-line-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.oomt-diff-line.is-added {
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.oomt-diff-line.is-removed {
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.oomt-diff-line.is-changed {
+  background: rgba(245, 158, 11, 0.15);
+}
+
+.oomt-diff-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oomt-diff-pill {
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.oomt-diff-pill.is-added {
+  background: rgba(22, 163, 74, 0.14);
+}
+
+.oomt-diff-pill.is-removed {
+  background: rgba(220, 38, 38, 0.14);
+}
+
+.oomt-diff-pill.is-changed {
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.oomt-diff-pill.is-same {
+  background: rgba(100, 116, 139, 0.16);
+}
+
+.oomt-password-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.oomt-password-strength-badge {
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: rgba(220, 38, 38, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.oomt-password-strength-badge[data-score="2"] {
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.oomt-password-strength-badge[data-score="3"] {
+  background: rgba(14, 116, 144, 0.2);
+}
+
+.oomt-password-strength-badge[data-score="4"] {
+  background: rgba(22, 163, 74, 0.2);
+}
 .oomt-tool-card,
 .oomt-tabs-wrapper {
   --oomt-bg: #f8fafc;
@@ -524,6 +636,12 @@
 
 .oomt-result-wrap + .oomt-result-html {
   margin-top: 12px;
+}
+
+.oomt-result-html {
+  height: 12rem;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .oomt-result-output {

@@ -38,6 +38,10 @@ class OOMT_Admin {
 			'cleaner'   => __( 'Text Cleaner',    'oriole-one-master-tools' ),
 			'hash'      => __( 'Hash Generator',  'oriole-one-master-tools' ),
 			'dns'       => __( 'DNS Lookup',      'oriole-one-master-tools' ),
+			'text_compare' => __( 'Text Compare', 'oriole-one-master-tools' ),
+			'password'  => __( 'Password Generator', 'oriole-one-master-tools' ),
+			'public_ip' => __( 'What Is My Public IP', 'oriole-one-master-tools' ),
+			'ip_lookup' => __( 'IP Lookup', 'oriole-one-master-tools' ),
 			'settings'  => __( 'Settings',        'oriole-one-master-tools' ),
 		);
 	}
@@ -134,7 +138,7 @@ class OOMT_Admin {
 			array(
 				'id'      => 'oomt_shortcodes',
 				'title'   => __( 'Shortcodes', 'oriole-one-master-tools' ),
-				'content' => '<p>' . esc_html__( 'Available shortcodes: [oomt_morse], [oomt_subnet], [oomt_subnet_divider], [oomt_clean], [oomt_hash], [oomt_dns], and [oomt_tools].', 'oriole-one-master-tools' ) . '</p>',
+				'content' => '<p>' . esc_html__( 'Available shortcodes: [oomt_morse], [oomt_subnet], [oomt_subnet_divider], [oomt_clean], [oomt_hash], [oomt_dns], [oomt_text_compare], [oomt_password_generator], [oomt_public_ip], [oomt_ip_lookup], and [oomt_tools].', 'oriole-one-master-tools' ) . '</p>',
 			)
 		);
 
