@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="dns" data-action="oomt_dns_lookup" novalidate>
-		<?php wp_nonce_field( 'oomt_nonce', 'oomt_front_nonce' ); ?>
+		<?php $this->render_front_nonce_field( $instance_id ); ?>
 		<div class="oomt-dns-form-row">
 			<div class="oomt-field-inline oomt-field-inline--wide">
 				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-domain' ); ?>"><?php esc_html_e( 'Domain name', 'oriole-one-master-tools' ); ?></label>

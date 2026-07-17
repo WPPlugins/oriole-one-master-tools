@@ -12,13 +12,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class OOMT_Admin {
 
 	/**
-	 * Assets manager.
-	 *
-	 * @var OOMT_Assets
-	 */
-	private $assets;
-
-	/**
 	 * Settings manager.
 	 *
 	 * @var OOMT_Admin_Settings
@@ -53,7 +46,6 @@ class OOMT_Admin {
 	 * @param OOMT_Admin_Settings $settings Settings manager.
 	 */
 	public function __construct( $assets, $settings ) {
-		$this->assets   = $assets;
 		$this->settings = $settings;
 
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
@@ -182,8 +174,8 @@ class OOMT_Admin {
 		}
 
 		$current_tab = $this->get_current_tab();
-		$options     = OOMT_Admin_Settings::get_options();
-		$view_file   = OOMT_PATH . 'includes/admin/views/' . $current_tab . '.php';
+		$view_tab    = 'text_compare' === $current_tab ? 'text_diff' : $current_tab;
+		$view_file   = OOMT_PATH . 'includes/admin/views/' . $view_tab . '.php';
 
 		if ( ! file_exists( $view_file ) ) {
 			$view_file = OOMT_PATH . 'includes/admin/views/dashboard.php';

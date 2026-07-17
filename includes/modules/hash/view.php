@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="hash" data-action="oomt_hash_generate" novalidate>
-		<?php wp_nonce_field( 'oomt_nonce', 'oomt_front_nonce' ); ?>
+		<?php $this->render_front_nonce_field( $instance_id ); ?>
 		<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-text' ); ?>"><?php esc_html_e( 'Text to hash', 'oriole-one-master-tools' ); ?></label>
 		<textarea id="<?php echo esc_attr( $instance_id . '-text' ); ?>" name="text" rows="6" class="oomt-input-text" placeholder="<?php echo esc_attr__( 'Enter text to hash...', 'oriole-one-master-tools' ); ?>" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>"></textarea>
 

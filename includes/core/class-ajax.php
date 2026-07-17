@@ -79,8 +79,12 @@ class OOMT_Ajax {
 	 * @return void
 	 */
 	private function handle_morse() {
+		$text = '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in handle_request().
-		$text      = isset( $_POST['text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['text'] ) ) : '';
+		if ( isset( $_POST['text'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Type/length validated before conversion.
+			$text = is_string( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : array();
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in handle_request().
 		$direction = isset( $_POST['direction'] ) ? sanitize_key( wp_unslash( $_POST['direction'] ) ) : 'text_to_morse';
 		$result    = $this->modules['morse']->convert( $text, $direction );
@@ -98,8 +102,12 @@ class OOMT_Ajax {
 	 * @return void
 	 */
 	private function handle_cleaner() {
+		$text = '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in handle_request().
-		$text    = isset( $_POST['text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['text'] ) ) : '';
+		if ( isset( $_POST['text'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Type/length validated before cleaning.
+			$text = is_string( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : array();
+		}
 		$options = array(
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in handle_request().
 			'strip_html'           => isset( $_POST['strip_html'] ) ? rest_sanitize_boolean( wp_unslash( $_POST['strip_html'] ) ) : false,

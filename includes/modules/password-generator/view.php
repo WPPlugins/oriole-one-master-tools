@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<form class="oomt-form oomt-form-scope oomt-password-form" data-tool="password" data-action="oomt_password_generate" novalidate>
-		<?php wp_nonce_field( 'oomt_nonce', 'oomt_front_nonce' ); ?>
+		<?php $this->render_front_nonce_field( $instance_id ); ?>
 
 		<div class="oomt-grid two-col">
 			<div>

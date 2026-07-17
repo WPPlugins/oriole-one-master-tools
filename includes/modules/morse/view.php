@@ -15,11 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="morse" novalidate>
-		<?php wp_nonce_field( 'oomt_nonce', 'oomt_front_nonce' ); ?>
+		<?php $this->render_front_nonce_field( $instance_id ); ?>
 		<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-text' ); ?>"><?php esc_html_e( 'Enter text or Morse code', 'oriole-one-master-tools' ); ?></label>
 		<textarea id="<?php echo esc_attr( $instance_id . '-text' ); ?>" name="text" rows="6" class="oomt-input-text oomt-morse-source" placeholder="<?php echo esc_attr__( 'Type here...', 'oriole-one-master-tools' ); ?>" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>"></textarea>
 
 		<fieldset class="oomt-morse-mode-group" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>">
+			<legend class="oomt-hidden-label"><?php esc_html_e( 'Conversion direction', 'oriole-one-master-tools' ); ?></legend>
 			<label class="oomt-label"><?php esc_html_e( 'Conversion mode', 'oriole-one-master-tools' ); ?></label>
 			<div class="oomt-option-grid oomt-morse-mode-options">
 				<label class="oomt-checkbox" for="<?php echo esc_attr( $instance_id . '-direction-text-to-morse' ); ?>">

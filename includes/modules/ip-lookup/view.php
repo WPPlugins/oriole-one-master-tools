@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="ip_lookup" data-action="oomt_ip_lookup" novalidate>
-		<?php wp_nonce_field( 'oomt_nonce', 'oomt_front_nonce' ); ?>
+		<?php $this->render_front_nonce_field( $instance_id ); ?>
 
 		<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-ip' ); ?>"><?php esc_html_e( 'IP address', 'oriole-one-master-tools' ); ?></label>
 		<input id="<?php echo esc_attr( $instance_id . '-ip' ); ?>" type="text" name="ip" placeholder="8.8.8.8" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />

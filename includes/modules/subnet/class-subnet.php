@@ -123,23 +123,20 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			return $validated;
 		}
 
-		$ip_long = ip2long( $validated['ip'] );
+		$cidr             = (int) $validated['cidr'];
+		$ip_octets        = $this->ip_to_octets( $validated['ip'] );
+		$mask_octets      = $this->mask_to_octets( $cidr );
+		$network_octets   = $this->apply_network_mask( $ip_octets, $mask_octets );
+		$broadcast_octets = $this->broadcast_octets( $network_octets, $mask_octets );
 
-		if ( false === $ip_long ) {
-			return new WP_Error( 'oomt_ip_parse_error', __( 'Unable to parse the IP address.', 'oriole-one-master-tools' ) );
-		}
-
-		$cidr      = (int) $validated['cidr'];
-		$mask      = 0 === $cidr ? 0 : ( ( -1 << ( 32 - $cidr ) ) & 0xFFFFFFFF );
-		$network   = $ip_long & $mask;
-		$broadcast = $network | ( ~ $mask & 0xFFFFFFFF );
-
-		$network_ip   = long2ip( $network );
-		$broadcast_ip = long2ip( $broadcast );
-		$mask_ip      = long2ip( $mask );
-		$total_ips    = (int) pow( 2, 32 - $cidr );
+		$network_ip   = $this->octets_to_ip( $network_octets );
+		$broadcast_ip = $this->octets_to_ip( $broadcast_octets );
+		$mask_ip      = $this->octets_to_ip( $mask_octets );
+		$total_ips    = $this->total_address_count( $cidr );
 		$usable_hosts = $this->calculate_usable_hosts( $cidr, $total_ips );
-		$range        = $this->calculate_range( $network, $broadcast, $cidr );
+		$range              = $this->calculate_range( $network_octets, $broadcast_octets, $cidr );
+		/* translators: %d: Total usable host count. */
+		$total_hosts_format = preg_replace( '/%(?:\d+\$)?d/', '%s', __( 'Total Hosts: %d', 'oriole-one-master-tools' ), 1 );
 
 		$summary_lines = array(
 			/* translators: %s: Calculated network address. */
@@ -152,8 +149,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			sprintf( __( 'First Usable IP: %s', 'oriole-one-master-tools' ), $range['start'] ),
 			/* translators: %s: Last usable IPv4 address in the range. */
 			sprintf( __( 'Last Usable IP: %s', 'oriole-one-master-tools' ), $range['end'] ),
-			/* translators: %d: Total usable host count. */
-			sprintf( __( 'Total Hosts: %d', 'oriole-one-master-tools' ), $usable_hosts ),
+			sprintf( $total_hosts_format, $usable_hosts ),
 		);
 		$summary       = implode( "\n", $summary_lines );
 
@@ -162,7 +158,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$html .= '</div>';
 
 		if ( $advanced ) {
-			$html .= $this->render_advanced_details( $cidr, $mask, $total_ips );
+			$html .= $this->render_advanced_details( $cidr, $mask_octets, $total_ips );
 		}
 
 		if ( $explain ) {
@@ -186,9 +182,9 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	/**
 	 * Calculate usable host counts.
 	 *
-	 * @param int $cidr     CIDR value.
-	 * @param int $total_ip Total addresses.
-	 * @return int
+	 * @param int        $cidr     CIDR value.
+	 * @param int|string $total_ip Total addresses.
+	 * @return int|string
 	 */
 	private function calculate_usable_hosts( $cidr, $total_ip ) {
 		if ( 32 === (int) $cidr ) {
@@ -199,20 +195,27 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			return 2;
 		}
 
-		return max( $total_ip - 2, 0 );
+		if ( 0 === (int) $cidr ) {
+			return '4294967294';
+		}
+		if ( 1 === (int) $cidr ) {
+			return 2147483646;
+		}
+
+		return max( (int) $total_ip - 2, 0 );
 	}
 
 	/**
 	 * Calculate usable IP range.
 	 *
-	 * @param int $network   Network value.
-	 * @param int $broadcast Broadcast value.
+	 * @param array $network   Network octets.
+	 * @param array $broadcast Broadcast octets.
 	 * @param int $cidr      CIDR value.
 	 * @return array
 	 */
 	private function calculate_range( $network, $broadcast, $cidr ) {
 		if ( 32 === (int) $cidr ) {
-			$single = long2ip( $network );
+			$single = $this->octets_to_ip( $network );
 			return array(
 				'start' => $single,
 				'end'   => $single,
@@ -221,14 +224,14 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 
 		if ( 31 === (int) $cidr ) {
 			return array(
-				'start' => long2ip( $network ),
-				'end'   => long2ip( $broadcast ),
+				'start' => $this->octets_to_ip( $network ),
+				'end'   => $this->octets_to_ip( $broadcast ),
 			);
 		}
 
 		return array(
-			'start' => long2ip( $network + 1 ),
-			'end'   => long2ip( $broadcast - 1 ),
+			'start' => $this->octets_to_ip( $this->increment_octets( $network ) ),
+			'end'   => $this->octets_to_ip( $this->decrement_octets( $broadcast ) ),
 		);
 	}
 
@@ -236,13 +239,19 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * Render additional subnet details.
 	 *
 	 * @param int $cidr      CIDR bits.
-	 * @param int $mask      Integer mask.
-	 * @param int $total_ips Total IP count.
+	 * @param array      $mask      Mask octets.
+	 * @param int|string $total_ips Total IP count.
 	 * @return string
 	 */
 	private function render_advanced_details( $cidr, $mask, $total_ips ) {
-		$host_bits     = 32 - (int) $cidr;
-		$wildcard_mask = long2ip( ~ $mask & 0xFFFFFFFF );
+		$host_bits       = 32 - (int) $cidr;
+		$wildcard_octets = array_map(
+			function ( $octet ) {
+				return 255 - $octet;
+			},
+			$mask
+		);
+		$wildcard_mask = $this->octets_to_ip( $wildcard_octets );
 
 		$html  = '<div class="oomt-explanation">';
 		$html .= '<h4>' . esc_html__( 'Advanced details', 'oriole-one-master-tools' ) . '</h4>';
@@ -304,6 +313,157 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	}
 
 	/**
+	 * Convert a validated IPv4 address to four small integers.
+	 *
+	 * @param string $ip IPv4 address.
+	 * @return array
+	 */
+	private function ip_to_octets( $ip ) {
+		return array_map( 'intval', explode( '.', $ip ) );
+	}
+
+	/**
+	 * Convert four IPv4 octets to dotted notation.
+	 *
+	 * @param array $octets IPv4 octets.
+	 * @return string
+	 */
+	private function octets_to_ip( $octets ) {
+		return implode( '.', array_map( 'strval', $octets ) );
+	}
+
+	/**
+	 * Build an IPv4 mask without native unsigned 32-bit integers.
+	 *
+	 * @param int $cidr Prefix length.
+	 * @return array
+	 */
+	private function mask_to_octets( $cidr ) {
+		$mask = array();
+
+		for ( $index = 0; $index < 4; $index++ ) {
+			$bits   = max( 0, min( 8, (int) $cidr - ( $index * 8 ) ) );
+			$mask[] = 0 === $bits ? 0 : ( ( 255 << ( 8 - $bits ) ) & 255 );
+		}
+
+		return $mask;
+	}
+
+	/**
+	 * Apply a subnet mask one byte at a time.
+	 *
+	 * @param array $ip   IPv4 octets.
+	 * @param array $mask Mask octets.
+	 * @return array
+	 */
+	private function apply_network_mask( $ip, $mask ) {
+		$network = array();
+
+		for ( $index = 0; $index < 4; $index++ ) {
+			$network[] = $ip[ $index ] & $mask[ $index ];
+		}
+
+		return $network;
+	}
+
+	/**
+	 * Calculate broadcast octets from network and mask octets.
+	 *
+	 * @param array $network Network octets.
+	 * @param array $mask    Mask octets.
+	 * @return array
+	 */
+	private function broadcast_octets( $network, $mask ) {
+		$broadcast = array();
+
+		for ( $index = 0; $index < 4; $index++ ) {
+			$broadcast[] = $network[ $index ] | ( 255 ^ $mask[ $index ] );
+		}
+
+		return $broadcast;
+	}
+
+	/**
+	 * Increment an IPv4 address represented as octets.
+	 *
+	 * @param array $octets IPv4 octets.
+	 * @return array
+	 */
+	private function increment_octets( $octets ) {
+		for ( $index = 3; $index >= 0; $index-- ) {
+			if ( $octets[ $index ] < 255 ) {
+				$octets[ $index ]++;
+				break;
+			}
+			$octets[ $index ] = 0;
+		}
+
+		return $octets;
+	}
+
+	/**
+	 * Decrement an IPv4 address represented as octets.
+	 *
+	 * @param array $octets IPv4 octets.
+	 * @return array
+	 */
+	private function decrement_octets( $octets ) {
+		for ( $index = 3; $index >= 0; $index-- ) {
+			if ( $octets[ $index ] > 0 ) {
+				$octets[ $index ]--;
+				break;
+			}
+			$octets[ $index ] = 255;
+		}
+
+		return $octets;
+	}
+
+	/**
+	 * Return the exact address count for a CIDR prefix.
+	 *
+	 * @param int $cidr Prefix length.
+	 * @return string
+	 */
+	private function total_address_count( $cidr ) {
+		$counts = array(
+			'4294967296', '2147483648', '1073741824', '536870912', '268435456', '134217728', '67108864', '33554432', '16777216',
+			'8388608', '4194304', '2097152', '1048576', '524288', '262144', '131072', '65536', '32768', '16384', '8192', '4096',
+			'2048', '1024', '512', '256', '128', '64', '32', '16', '8', '4', '2', '1',
+		);
+
+		return $counts[ (int) $cidr ];
+	}
+
+	/**
+	 * Derive a child network by inserting the child index into prefix bits.
+	 *
+	 * @param array $base_network Base network octets.
+	 * @param int   $parent_cidr  Parent prefix length.
+	 * @param int   $child_cidr   Child prefix length.
+	 * @param int   $index        Zero-based child index.
+	 * @return array
+	 */
+	private function child_network_octets( $base_network, $parent_cidr, $child_cidr, $index ) {
+		$binary = '';
+		foreach ( $base_network as $octet ) {
+			$binary .= str_pad( decbin( $octet ), 8, '0', STR_PAD_LEFT );
+		}
+
+		$child_bits = (int) $child_cidr - (int) $parent_cidr;
+		$binary     = substr( $binary, 0, (int) $parent_cidr )
+			. str_pad( decbin( $index ), $child_bits, '0', STR_PAD_LEFT )
+			. str_repeat( '0', 32 - (int) $child_cidr );
+
+		return array(
+			bindec( substr( $binary, 0, 8 ) ),
+			bindec( substr( $binary, 8, 8 ) ),
+			bindec( substr( $binary, 16, 8 ) ),
+			bindec( substr( $binary, 24, 8 ) ),
+		);
+	}
+
+	/**
 	 * Divide a network into N equal subnets.
 	 *
 	 * Accepts a CIDR notation string (e.g. "192.168.1.0/24") or a raw IP + CIDR
@@ -347,12 +507,12 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		}
 
 		// Derive the base network address (ignore host bits from incoming IP).
-		$base_mask    = 0 === $validated['cidr'] ? 0 : ( ( -1 << ( 32 - $validated['cidr'] ) ) & 0xFFFFFFFF );
-		$base_network = ip2long( $validated['ip'] ) & $base_mask;
-		$new_mask             = ( -1 << ( 32 - $new_cidr ) ) & 0xFFFFFFFF;
-		$subnet_size          = (int) pow( 2, 32 - $new_cidr );
+		$base_mask            = $this->mask_to_octets( $validated['cidr'] );
+		$base_network         = $this->apply_network_mask( $this->ip_to_octets( $validated['ip'] ), $base_mask );
+		$new_mask             = $this->mask_to_octets( $new_cidr );
+		$subnet_size          = $this->total_address_count( $new_cidr );
 		$usable               = $this->calculate_usable_hosts( $new_cidr, $subnet_size );
-		$new_mask_ip          = long2ip( $new_mask );
+		$new_mask_ip          = $this->octets_to_ip( $new_mask );
 		$actual_count         = $num_subnets;
 		$addresses_per_subnet = $subnet_size;
 
@@ -385,11 +545,11 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		);
 
 		for ( $i = 0; $i < $actual_count; $i++ ) {
-			$net_long  = $base_network + ( $i * $subnet_size );
-			$bcast     = $net_long | ( ~ $new_mask & 0xFFFFFFFF );
-			$range     = $this->calculate_range( $net_long, $bcast, $new_cidr );
-			$net_str   = long2ip( $net_long );
-			$bcast_str = long2ip( $bcast );
+			$net_octets   = $this->child_network_octets( $base_network, $validated['cidr'], $new_cidr, $i );
+			$bcast_octets = $this->broadcast_octets( $net_octets, $new_mask );
+			$range        = $this->calculate_range( $net_octets, $bcast_octets, $new_cidr );
+			$net_str      = $this->octets_to_ip( $net_octets );
+			$bcast_str    = $this->octets_to_ip( $bcast_octets );
 
 			$subnets[] = array(
 				'network'   => $net_str . '/' . $new_cidr,

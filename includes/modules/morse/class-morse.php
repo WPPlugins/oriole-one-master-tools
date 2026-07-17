@@ -172,6 +172,14 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_morse_disabled', __( 'The Morse tool is currently disabled.', 'oriole-one-master-tools' ) );
 		}
 
+		if ( ! is_string( $text ) ) {
+			return new WP_Error( 'oomt_invalid_morse', __( 'Please enter valid text to convert.', 'oriole-one-master-tools' ) );
+		}
+
+		if ( strlen( $text ) > 200000 ) {
+			return new WP_Error( 'oomt_input_too_large', __( 'Input is too large. Please submit no more than 200,000 bytes.', 'oriole-one-master-tools' ) );
+		}
+
 		$text = $this->security->sanitize_textarea( $text );
 
 		if ( '' === trim( $text ) ) {
@@ -193,10 +201,16 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 	 * @return string
 	 */
 	private function text_to_morse( $text ) {
-		$characters = preg_split( '//u', strtoupper( $text ), -1, PREG_SPLIT_NO_EMPTY );
+		$characters = preg_split( '//u', $text, -1, PREG_SPLIT_NO_EMPTY );
 		$output     = array();
 
+		if ( false === $characters ) {
+			$characters = $this->split_utf8_characters( $text );
+		}
+
 		foreach ( $characters as $character ) {
+			$character = 1 === strlen( $character ) ? strtoupper( $character ) : $character;
+
 			if ( ' ' === $character ) {
 				$output[] = '/';
 			} elseif ( isset( $this->morse_map[ $character ] ) ) {
@@ -207,6 +221,61 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 		}
 
 		return trim( implode( ' ', $output ) );
+	}
+
+	/**
+	 * Split UTF-8 text without requiring mbstring.
+	 *
+	 * Invalid byte sequences are represented by the Unicode replacement
+	 * character so the existing unsupported-character branch returns "?".
+	 *
+	 * @param string $text UTF-8 text.
+	 * @return array
+	 */
+	private function split_utf8_characters( $text ) {
+		$characters = array();
+		$byte_count = strlen( $text );
+
+		for ( $offset = 0; $offset < $byte_count; ) {
+			$first  = ord( $text[ $offset ] );
+			$length = 0;
+
+			if ( $first <= 0x7f ) {
+				$length = 1;
+			} elseif ( $first >= 0xc2 && $first <= 0xdf ) {
+				$length = 2;
+			} elseif ( $first >= 0xe0 && $first <= 0xef ) {
+				$length = 3;
+			} elseif ( $first >= 0xf0 && $first <= 0xf4 ) {
+				$length = 4;
+			}
+
+			$valid = $length > 0 && $offset + $length <= $byte_count;
+
+			for ( $index = 1; $valid && $index < $length; $index++ ) {
+				$continuation = ord( $text[ $offset + $index ] );
+				$valid        = $continuation >= 0x80 && $continuation <= 0xbf;
+			}
+
+			if ( $valid && 3 === $length ) {
+				$second = ord( $text[ $offset + 1 ] );
+				$valid  = ! ( 0xe0 === $first && $second < 0xa0 ) && ! ( 0xed === $first && $second > 0x9f );
+			} elseif ( $valid && 4 === $length ) {
+				$second = ord( $text[ $offset + 1 ] );
+				$valid  = ! ( 0xf0 === $first && $second < 0x90 ) && ! ( 0xf4 === $first && $second > 0x8f );
+			}
+
+			if ( ! $valid ) {
+				$characters[] = "\xef\xbf\xbd";
+				$offset++;
+				continue;
+			}
+
+			$characters[] = substr( $text, $offset, $length );
+			$offset      += $length;
+		}
+
+		return $characters;
 	}
 
 	/**

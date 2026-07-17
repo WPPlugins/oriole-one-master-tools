@@ -114,10 +114,7 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_dns_disabled', __( 'The DNS tool is currently disabled.', 'oriole-one-master-tools' ) );
 		}
 
-		$domain      = strtolower( trim( $this->security->sanitize_text( $domain ) ) );
-		$domain      = rtrim( $domain, '.' );
-		$record_type = strtoupper( $this->security->sanitize_text( $record_type ) );
-		$allowed     = array(
+		$allowed = array(
 			'A'     => defined( 'DNS_A' ) ? DNS_A : 1,
 			'AAAA'  => defined( 'DNS_AAAA' ) ? DNS_AAAA : 134217728,
 			'MX'    => defined( 'DNS_MX' ) ? DNS_MX : 16384,
@@ -125,8 +122,50 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 			'CNAME' => defined( 'DNS_CNAME' ) ? DNS_CNAME : 16,
 		);
 
+		if ( ! is_scalar( $record_type ) ) {
+			return new WP_Error( 'oomt_invalid_record_type', __( 'Please choose a valid DNS record type.', 'oriole-one-master-tools' ) );
+		}
+
+		$record_type = strtoupper( trim( (string) $record_type ) );
+
+		if ( ! is_string( $domain ) ) {
+			return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a valid domain name.', 'oriole-one-master-tools' ) );
+		}
+
+		$domain = trim( $domain );
+
 		if ( '' === $domain ) {
 			return new WP_Error( 'oomt_empty_domain', __( 'Please enter a domain name.', 'oriole-one-master-tools' ) );
+		}
+
+		if ( strlen( $domain ) > 254 || preg_match( '/[\x00-\x20\x7F]/', $domain ) || preg_match( '~[/:?@#\[\]]~', $domain ) ) {
+			return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a valid domain name.', 'oriole-one-master-tools' ) );
+		}
+
+		$domain = rtrim( $domain, '.' );
+		if ( preg_match( '/[^\x00-\x7F]/', $domain ) ) {
+			if ( ! function_exists( 'idn_to_ascii' ) ) {
+				return new WP_Error( 'oomt_idn_unsupported', __( 'Internationalized domain names are not supported on this server.', 'oriole-one-master-tools' ) );
+			}
+
+			$variant = defined( 'INTL_IDNA_VARIANT_UTS46' ) ? INTL_IDNA_VARIANT_UTS46 : 1;
+			$ascii   = idn_to_ascii( $domain, IDNA_DEFAULT, $variant );
+			if ( false === $ascii ) {
+				return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a valid domain name.', 'oriole-one-master-tools' ) );
+			}
+			$domain = strtolower( $ascii );
+		} else {
+			$domain = strtolower( $domain );
+		}
+
+		if ( strlen( $domain ) > 253 || false !== strpos( $domain, '..' ) ) {
+			return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a valid domain name.', 'oriole-one-master-tools' ) );
+		}
+
+		foreach ( explode( '.', $domain ) as $label ) {
+			if ( '' === $label || strlen( $label ) > 63 || ! preg_match( '/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $label ) ) {
+				return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a valid domain name.', 'oriole-one-master-tools' ) );
+			}
 		}
 
 		if ( false === filter_var( $domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME ) ) {
@@ -136,6 +175,12 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 		// Block single-label hostnames (e.g. 'localhost', 'intranet') — no dot means no public TLD.
 		if ( false === strpos( $domain, '.' ) ) {
 			return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a full domain name (e.g. example.com).', 'oriole-one-master-tools' ) );
+		}
+
+		foreach ( array( '.local', '.localhost', '.invalid', '.test', '.onion' ) as $suffix ) {
+			if ( substr( $domain, -strlen( $suffix ) ) === $suffix ) {
+				return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a public DNS domain name.', 'oriole-one-master-tools' ) );
+			}
 		}
 
 		// Block IP addresses submitted as domain names to prevent DNS-layer SSRF.

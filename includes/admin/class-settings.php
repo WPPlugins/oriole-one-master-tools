@@ -530,7 +530,7 @@ class OOMT_Admin_Settings {
 
 		add_settings_field(
 			'ip_tools_cache_ttl',
-			__( 'IP tools cache duration', 'oriole-one-master-tools' ),
+			__( 'Legacy IP cache duration', 'oriole-one-master-tools' ),
 			array( $this, 'render_select_field' ),
 			'oomt-dashboard-ip_lookup',
 			'oomt_ip_lookup_section',
@@ -543,7 +543,7 @@ class OOMT_Admin_Settings {
 					'1800' => __( '30 minutes', 'oriole-one-master-tools' ),
 					'3600' => __( '60 minutes', 'oriole-one-master-tools' ),
 				),
-				'description' => __( 'Caches public IP and lookup responses to reduce repeated external requests.', 'oriole-one-master-tools' ),
+				'description' => __( 'Retained for settings compatibility. Version 2.1.0 does not persist Public IP or IP Lookup results.', 'oriole-one-master-tools' ),
 			)
 		);
 
@@ -707,7 +707,7 @@ class OOMT_Admin_Settings {
 			'oomt_text_compare_section' => __( 'Control text comparison defaults for whitespace and case handling.', 'oriole-one-master-tools' ),
 			'oomt_password_section' => __( 'Set secure password generation defaults and output behavior.', 'oriole-one-master-tools' ),
 			'oomt_public_ip_section' => __( 'Enable public IP detection and visitor connection diagnostics.', 'oriole-one-master-tools' ),
-			'oomt_ip_lookup_section' => __( 'Configure IP lookup caching and request timeout behavior.', 'oriole-one-master-tools' ),
+			'oomt_ip_lookup_section' => __( 'Configure IP lookup availability and request timeout behavior.', 'oriole-one-master-tools' ),
 			'oomt_global_section'  => __( 'Manage site-wide behavior, styling, and performance preferences.', 'oriole-one-master-tools' ),
 		);
 

@@ -114,15 +114,27 @@ class OOMT_Hash_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_hash_disabled', __( 'The hash generator is currently disabled.', 'oriole-one-master-tools' ) );
 		}
 
-		// Unslash magic-quote escaping and remove null bytes without stripping HTML,
-		// so characters like '<', '>', '&' are preserved in the hashed content.
-		$text      = str_replace( "\x00", '', wp_unslash( (string) $text ) );
-		$hash_type = strtolower( $this->security->sanitize_text( $hash_type ) );
-		$allowed   = array( 'md5', 'sha1', 'sha256', 'sha512' );
+		if ( ! is_string( $text ) ) {
+			return new WP_Error( 'oomt_invalid_hash_text', __( 'Please enter valid text to hash.', 'oriole-one-master-tools' ) );
+		}
+
+		if ( strlen( $text ) > 200000 ) {
+			return new WP_Error( 'oomt_input_too_large', __( 'Input is too large. Please submit no more than 200,000 bytes.', 'oriole-one-master-tools' ) );
+		}
+
+		// Remove null bytes without stripping HTML, so literal text is preserved.
+		$text    = str_replace( "\x00", '', $text );
+		$allowed = array( 'md5', 'sha1', 'sha256', 'sha512' );
 
 		if ( '' === trim( $text ) ) {
 			return new WP_Error( 'oomt_empty_hash', __( 'Please enter text to hash.', 'oriole-one-master-tools' ) );
 		}
+
+		if ( ! is_scalar( $hash_type ) ) {
+			return new WP_Error( 'oomt_invalid_hash', __( 'Please choose a valid hash type.', 'oriole-one-master-tools' ) );
+		}
+
+		$hash_type = strtolower( trim( (string) $hash_type ) );
 
 		if ( ! in_array( $hash_type, $allowed, true ) ) {
 			return new WP_Error( 'oomt_invalid_hash', __( 'Please choose a valid hash type.', 'oriole-one-master-tools' ) );

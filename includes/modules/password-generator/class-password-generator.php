@@ -163,8 +163,12 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 		$pool      = implode( '', $filtered_sets );
 		$passwords = array();
 
-		for ( $i = 0; $i < $count; $i++ ) {
-			$passwords[] = $this->build_secure_password( $length, $filtered_sets, $pool );
+		try {
+			for ( $i = 0; $i < $count; $i++ ) {
+				$passwords[] = $this->build_secure_password( $length, $filtered_sets, $pool );
+			}
+		} catch ( Exception $exception ) {
+			return new WP_Error( 'oomt_password_generation_failed', __( 'Unable to generate passwords securely. Please try again.', 'oriole-one-master-tools' ) );
 		}
 
 		$strength = $this->calculate_strength( $length, $pool );
@@ -215,7 +219,7 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 		}
 
 		for ( $i = count( $chars ) - 1; $i > 0; $i-- ) {
-			$j = random_int( 0, $i );
+			$j = $this->secure_random_int( 0, $i );
 			$temp = $chars[ $i ];
 			$chars[ $i ] = $chars[ $j ];
 			$chars[ $j ] = $temp;
@@ -231,8 +235,23 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 	 * @return string
 	 */
 	private function random_character( $set ) {
-		$index = random_int( 0, strlen( $set ) - 1 );
+		$index = $this->secure_random_int( 0, strlen( $set ) - 1 );
 		return substr( $set, $index, 1 );
+	}
+
+	/**
+	 * Obtain a cryptographically secure integer.
+	 *
+	 * Kept as a protected seam so tests can simulate runtime RNG failure without
+	 * replacing or weakening the production random source.
+	 *
+	 * @param int $minimum Minimum value.
+	 * @param int $maximum Maximum value.
+	 * @return int
+	 * @throws Exception When the system random source fails.
+	 */
+	protected function secure_random_int( $minimum, $maximum ) {
+		return random_int( $minimum, $maximum );
 	}
 
 	/**

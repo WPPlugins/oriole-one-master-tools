@@ -126,9 +126,92 @@ class OOMT_Assets {
 	 * @return void
 	 */
 	public function maybe_enqueue_global_assets() {
-		if ( class_exists( 'OOMT_Admin_Settings' ) && ! OOMT_Admin_Settings::get_setting( 'global_conditional_assets', 1 ) ) {
+		if ( ! class_exists( 'OOMT_Admin_Settings' ) ) {
+			return;
+		}
+
+		if ( ! OOMT_Admin_Settings::get_setting( 'global_conditional_assets', 1 ) ) {
+			$this->enqueue_assets();
+			return;
+		}
+
+		if ( $this->request_contains_enabled_shortcode() ) {
 			$this->enqueue_assets();
 		}
+	}
+
+	/**
+	 * Determine whether queried content contains an enabled plugin shortcode.
+	 *
+	 * This early check ensures footer scripts are queued before themes begin
+	 * rendering content. Shortcode renderers still call enqueue_assets() as a
+	 * fallback for programmatic do_shortcode() calls and non-post content.
+	 *
+	 * @return bool
+	 */
+	private function request_contains_enabled_shortcode() {
+		global $post, $wp_query;
+
+		$contents = array();
+
+		if ( isset( $wp_query->posts ) && is_array( $wp_query->posts ) ) {
+			foreach ( $wp_query->posts as $queried_post ) {
+				if ( isset( $queried_post->post_content ) && is_string( $queried_post->post_content ) ) {
+					$contents[] = $queried_post->post_content;
+				}
+			}
+		}
+
+		if ( isset( $post->post_content ) && is_string( $post->post_content ) ) {
+			$contents[] = $post->post_content;
+		}
+
+		foreach ( array_unique( $contents ) as $content ) {
+			if ( $this->content_contains_enabled_shortcode( $content ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Check one content string for an enabled plugin shortcode.
+	 *
+	 * @param string $content Post content.
+	 * @return bool
+	 */
+	private function content_contains_enabled_shortcode( $content ) {
+		$shortcodes = array(
+			'oomt_morse'             => 'morse_enabled',
+			'oomt_subnet'            => 'subnet_enabled',
+			'oomt_subnet_divider'    => 'subnet_enabled',
+			'oomt_clean'              => 'cleaner_enabled',
+			'oomt_hash'               => 'hash_enabled',
+			'oomt_dns'                => 'dns_enabled',
+			'oomt_text_compare'       => 'text_compare_enabled',
+			'oomt_password_generator' => 'password_generator_enabled',
+			'oomt_public_ip'          => 'public_ip_enabled',
+			'oomt_ip_lookup'          => 'ip_lookup_enabled',
+		);
+
+		foreach ( $shortcodes as $shortcode => $setting ) {
+			if ( has_shortcode( $content, $shortcode ) && OOMT_Admin_Settings::get_setting( $setting, 1 ) ) {
+				return true;
+			}
+		}
+
+		if ( ! has_shortcode( $content, 'oomt_tools' ) ) {
+			return false;
+		}
+
+		foreach ( array_unique( array_values( $shortcodes ) ) as $setting ) {
+			if ( OOMT_Admin_Settings::get_setting( $setting, 1 ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

@@ -5,7 +5,7 @@ Tags: utilities, dns, subnet, morse, hash
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,7 +105,17 @@ Some domains may not have the selected record type, and some hosting environment
 
 = Does the plugin store my submitted text or lookup results? =
 
-The plugin is designed to process the request and return the result without creating a custom data store for these tool inputs.
+Version 2.1.0 does not persist submitted text, passwords, hash input or output, DNS input or results, generated passwords, visitor IP lookup results, or provider responses. Short-lived rate-limit counters may be stored to protect the public tools. Each counter uses a keyed, one-way identifier derived from the request address and a WordPress site salt; the stored identifier does not contain the raw address.
+
+= Do the IP tools contact another service? =
+
+Only when a visitor uses Public IP or IP Lookup, the plugin may send the detected or entered globally routable public IP address to the currently fixed providers `ipwho.is` and, as fallback, `ipapi.co`. Full lookup results are returned for that request and are not persisted by version 2.1.0. Private, reserved, loopback, link-local, multicast, documentation, and other non-global addresses are rejected before a provider request.
+
+By default, Public IP uses only the direct connection address and ignores forwarding headers. Reverse-proxy operators may use the `oomt_trusted_proxy_addresses` filter to return an array of exact proxy addresses or CIDR ranges. For a trusted peer, the plugin walks `X-Forwarded-For` from right to left, skips configured trusted hops, and accepts the first untrusted hop only when it is a valid globally routable address. Malformed or private untrusted hops cause detection to fail rather than trusting an address farther left.
+
+= Are MD5 and SHA1 suitable for passwords? =
+
+No. MD5 and SHA1 remain available as intentional text-hash and compatibility options, but they are unsuitable for password storage and modern cryptographic-security uses. Use WordPress password APIs for passwords and a modern algorithm appropriate to the security task.
 
 == Screenshots ==
 
@@ -116,6 +126,15 @@ The plugin is designed to process the request and return the result without crea
 5. Combined tools view using the all-in-one shortcode.
 
 == Changelog ==
+
+= 2.1.0 =
+* Fixed conditional front-end script loading and restored functional forms in the combined tools shortcode.
+* Fixed PHP 7.4 Unicode Morse handling and added strict hash and DNS selector validation.
+* Preserved literal Text Compare input, corrected its admin routing, and bounded submitted text sizes.
+* Bounded and validated remote-provider responses and improved public IP trusted-proxy handling.
+* Stopped persisting full IP/provider lookup results and rejected non-public lookup addresses before provider requests.
+* Added unique per-instance IDs, complete keyboard tab interaction, improved form semantics, and 32-bit-safe IPv4 subnet calculations.
+* Updated privacy disclosures and clarified that MD5 and SHA1 are unsuitable for password storage or modern cryptographic security uses.
 
 = 2.0.0 =
 * Added the Text Compare module.

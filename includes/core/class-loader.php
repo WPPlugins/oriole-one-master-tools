@@ -78,6 +78,7 @@ class OOMT_Loader {
 	 */
 	private function __construct() {
 		$this->load_dependencies();
+		OOMT_Upgrader::init();
 
 		$this->security = new OOMT_Security();
 		$this->assets   = OOMT_Assets::get_instance();
@@ -123,6 +124,7 @@ class OOMT_Loader {
 		require_once OOMT_PATH . 'includes/core/class-assets.php';
 		require_once OOMT_PATH . 'includes/core/class-ajax.php';
 		require_once OOMT_PATH . 'includes/core/class-security.php';
+		require_once OOMT_PATH . 'includes/core/class-upgrader.php';
 		require_once OOMT_PATH . 'includes/admin/class-settings.php';
 		require_once OOMT_PATH . 'includes/admin/class-admin.php';
 		require_once OOMT_PATH . 'includes/modules/morse/class-morse.php';
@@ -190,7 +192,8 @@ class OOMT_Loader {
 		}
 
 		$this->assets->enqueue_assets();
-		$theme_class = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$theme_class       = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$tools_instance_id = wp_unique_id( 'oomt-tools-' );
 
 		$tab_meta = array(
 			'morse'          => __( 'Encoding & communication', 'oriole-one-master-tools' ),
@@ -207,7 +210,7 @@ class OOMT_Loader {
 
 		ob_start();
 		?>
-		<div class="oomt-tabs-wrapper<?php echo esc_attr( $theme_class ); ?>">
+		<div class="oomt-tabs-wrapper<?php echo esc_attr( $theme_class ); ?>" data-oomt-instance="<?php echo esc_attr( $tools_instance_id ); ?>">
 			<div class="oomt-suite-header">
 				<div class="oomt-suite-copy">
 					<span class="oomt-suite-eyebrow"><?php esc_html_e( 'Utility workspace', 'oriole-one-master-tools' ); ?></span>
@@ -235,9 +238,11 @@ class OOMT_Loader {
 							data-tab="<?php echo esc_attr( $key ); ?>"
 							data-search="<?php echo esc_attr( strtolower( $tab_labels[ $key ] . ' ' . $tab_meta[ $key ] ) ); ?>"
 							role="tab"
-							id="oomt-tab-<?php echo esc_attr( $key ); ?>"
-							aria-controls="oomt-panel-<?php echo esc_attr( $key ); ?>"
+							id="<?php echo esc_attr( $tools_instance_id . '-tab-' . $key ); ?>"
+							data-oomt-id="oomt-tab-<?php echo esc_attr( $key ); ?>"
+							aria-controls="<?php echo esc_attr( $tools_instance_id . '-panel-' . $key ); ?>"
 							aria-selected="<?php echo $is_first ? 'true' : 'false'; ?>"
+							tabindex="<?php echo $is_first ? '0' : '-1'; ?>"
 						>
 							<span class="oomt-tab-btn-title"><?php echo esc_html( $tab_labels[ $key ] ); ?></span>
 							<span class="oomt-tab-btn-meta"><?php echo esc_html( $tab_meta[ $key ] ); ?></span>
@@ -252,8 +257,8 @@ class OOMT_Loader {
 					</div>
 					<?php $is_first = true; ?>
 					<?php foreach ( $enabled_modules as $key => $module ) : ?>
-						<div class="oomt-tab-panel <?php echo $is_first ? 'is-active' : ''; ?>" data-panel="<?php echo esc_attr( $key ); ?>" id="oomt-panel-<?php echo esc_attr( $key ); ?>" role="tabpanel" aria-labelledby="oomt-tab-<?php echo esc_attr( $key ); ?>" <?php echo $is_first ? '' : 'hidden'; ?>>
-							<?php echo wp_kses_post( $module->render_panel( true ) ); ?>
+						<div class="oomt-tab-panel <?php echo $is_first ? 'is-active' : ''; ?>" data-panel="<?php echo esc_attr( $key ); ?>" id="<?php echo esc_attr( $tools_instance_id . '-panel-' . $key ); ?>" data-oomt-id="oomt-panel-<?php echo esc_attr( $key ); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr( $tools_instance_id . '-tab-' . $key ); ?>" <?php echo $is_first ? '' : 'hidden'; ?>>
+							<?php echo $module->render_panel( true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Bundled internal renderers escape dynamic values at their output contexts. ?>
 						</div>
 						<?php $is_first = false; ?>
 					<?php endforeach; ?>

@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<form class="oomt-form oomt-divide-form" data-action="oomt_subnet_divide" novalidate>
-		<?php wp_nonce_field( 'oomt_nonce', 'oomt_front_nonce' ); ?>
+		<?php $this->render_front_nonce_field( $instance_id ); ?>
 		<div class="oomt-grid two-col">
 			<div>
 				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-network-cidr' ); ?>"><?php esc_html_e( 'Network (CIDR notation)', 'oriole-one-master-tools' ); ?></label>

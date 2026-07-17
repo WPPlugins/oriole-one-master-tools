@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Oriole One Master Tools
  * Description: Modular WordPress utility tools for Morse conversion, subnet calculation, text cleaning, hashing, and safe DNS lookups.
- * Version: 2.0.0
+ * Version: 2.1.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Oriole One
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OOMT_VERSION', '2.0.0' );
+define( 'OOMT_VERSION', '2.1.0' );
 define( 'OOMT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'OOMT_URL', plugin_dir_url( __FILE__ ) );
 define( 'OOMT_BASENAME', plugin_basename( __FILE__ ) );

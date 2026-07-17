@@ -53,11 +53,22 @@ class OOMT_Hash_Ajax {
 			wp_send_json_error( array( 'message' => __( 'AJAX is disabled for this tool.', 'oriole-one-master-tools' ) ), 503 );
 		}
 
-		// Retrieve and unslash input; generate_hash() handles content-preserving sanitization.
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_ajax_request(). Input sanitized in generate_hash().
-		$text      = isset( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : '';
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
-		$hash_type = isset( $_POST['hash_type'] ) ? sanitize_key( wp_unslash( $_POST['hash_type'] ) ) : 'sha256';
+		$text = '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		if ( isset( $_POST['text'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Input is type/length validated before hashing.
+			$text = is_string( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : array();
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		if ( ! array_key_exists( 'hash_type', $_POST ) ) {
+			$hash_type = 'sha256';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		} elseif ( is_scalar( $_POST['hash_type'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above. The complete scalar is unslashed here and exact-allowlist validated by generate_hash(); a stripping sanitizer would recreate P6 selector bypass.
+			$hash_type = wp_unslash( $_POST['hash_type'] );
+		} else {
+			$hash_type = array();
+		}
 		$result    = $this->module->generate_hash( $text, $hash_type );
 
 		if ( is_wp_error( $result ) ) {

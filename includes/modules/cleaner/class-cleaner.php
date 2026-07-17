@@ -117,6 +117,14 @@ class OOMT_Cleaner_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_cleaner_disabled', __( 'The text cleaner is currently disabled.', 'oriole-one-master-tools' ) );
 		}
 
+		if ( ! is_string( $text ) ) {
+			return new WP_Error( 'oomt_invalid_cleaner', __( 'Please enter valid text to clean.', 'oriole-one-master-tools' ) );
+		}
+
+		if ( strlen( $text ) > 200000 ) {
+			return new WP_Error( 'oomt_input_too_large', __( 'Input is too large. Please submit no more than 200,000 bytes.', 'oriole-one-master-tools' ) );
+		}
+
 		$text    = $this->security->sanitize_textarea( $text );
 		$options = wp_parse_args(
 			$options,

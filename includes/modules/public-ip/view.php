@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="public_ip" data-action="oomt_public_ip_fetch" novalidate>
-		<?php wp_nonce_field( 'oomt_nonce', 'oomt_front_nonce' ); ?>
+		<?php $this->render_front_nonce_field( $instance_id ); ?>
 
 		<div class="oomt-action-row">
 			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Retrieve IP Details', 'oriole-one-master-tools' ); ?></button>

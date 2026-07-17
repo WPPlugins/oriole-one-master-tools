@@ -242,6 +242,7 @@
     var firstVisibleButton = null;
     var activeButton = wrapper.querySelector('.oomt-tab-btn.is-active');
     var emptyState = wrapper.querySelector('.oomt-tab-empty');
+    var focusedTab = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.oomt-tab-btn') : null;
 
     wrapper.querySelectorAll('.oomt-tab-btn').forEach(function (button) {
       var target = button.getAttribute('data-tab');
@@ -266,13 +267,24 @@
     }
 
     if (firstVisibleButton) {
-      switchTab(activeButton && !activeButton.hidden ? activeButton : firstVisibleButton);
+      var nextButton = activeButton && !activeButton.hidden ? activeButton : firstVisibleButton;
+      var shouldMoveFocus = focusedTab && focusedTab.hidden;
+      switchTab(nextButton, shouldMoveFocus);
+    } else {
+      wrapper.querySelectorAll('.oomt-tab-btn').forEach(function (button) {
+        button.classList.remove('is-active');
+        button.setAttribute('aria-selected', 'false');
+        button.setAttribute('tabindex', '-1');
+      });
     }
   }
 
   async function submitTool(form, silent) {
     var data = new FormData(form);
     var action = form.getAttribute('data-action') || 'oomt_action';
+    var requestSequence = (form._oomtRequestSequence || 0) + 1;
+
+    form._oomtRequestSequence = requestSequence;
 
     data.append('action', action);
     if (action === 'oomt_action') {
@@ -293,6 +305,10 @@
       });
 
       var json = await response.json();
+
+      if (form._oomtRequestSequence !== requestSequence) {
+        return;
+      }
 
       if (!response.ok || !json.success) {
         throw new Error(json && json.data && json.data.message ? json.data.message : (config.errorText || 'Request failed.'));
@@ -323,6 +339,10 @@
       pulseTargets(form);
       setMessage(form, silent ? '' : (config.resultsUpdated || 'Results updated.'), false);
     } catch (error) {
+      if (form._oomtRequestSequence !== requestSequence) {
+        return;
+      }
+
       if (form.getAttribute('data-tool') === 'subnet' ||
           form.getAttribute('data-action') === 'oomt_subnet_divide') {
         resetSubnetResults(form);
@@ -332,7 +352,9 @@
         setMessage(form, error.message || (config.errorText || 'Request failed.'), true);
       }
     } finally {
-      setLoading(form, false);
+      if (form._oomtRequestSequence === requestSequence) {
+        setLoading(form, false);
+      }
     }
   }
 
@@ -394,7 +416,11 @@
     }
   }
 
-  function switchTab(button) {
+  function switchTab(button, moveFocus) {
+    if (!button || button.hidden || button.disabled || button.getAttribute('aria-disabled') === 'true') {
+      return;
+    }
+
     var wrapper = button.closest('.oomt-tabs-wrapper');
     if (!wrapper) {
       return;
@@ -408,6 +434,7 @@
       var isActive = item === button;
       item.classList.toggle('is-active', isActive);
       item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      item.setAttribute('tabindex', isActive ? '0' : '-1');
     });
 
     panels.forEach(function (panel) {
@@ -416,6 +443,15 @@
       panel.hidden = !isActive;
     });
 
+    if (moveFocus) {
+      button.focus();
+    }
+  }
+
+  function availableTabs(wrapper) {
+    return Array.prototype.filter.call(wrapper.querySelectorAll('.oomt-tab-btn'), function (button) {
+      return !button.hidden && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
+    });
   }
 
   function initializeWrappers() {
@@ -505,6 +541,39 @@
       if (form) {
         resetToolForm(form);
       }
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    var tabButton = event.target.closest('.oomt-tab-btn');
+    if (!tabButton) {
+      return;
+    }
+
+    var wrapper = tabButton.closest('.oomt-tabs-wrapper');
+    var tabs = wrapper ? availableTabs(wrapper) : [];
+    var currentIndex = tabs.indexOf(tabButton);
+    var target = null;
+
+    if (currentIndex === -1) {
+      return;
+    }
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      target = tabs[(currentIndex + 1) % tabs.length];
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      target = tabs[(currentIndex - 1 + tabs.length) % tabs.length];
+    } else if (event.key === 'Home') {
+      target = tabs[0];
+    } else if (event.key === 'End') {
+      target = tabs[tabs.length - 1];
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      target = tabButton;
+    }
+
+    if (target) {
+      event.preventDefault();
+      switchTab(target, true);
     }
   });
 

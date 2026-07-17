@@ -106,8 +106,13 @@ class OOMT_Text_Compare_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_text_compare_disabled', __( 'The text compare module is currently disabled.', 'oriole-one-master-tools' ) );
 		}
 
-		$left_text  = $this->security->sanitize_textarea( $left_text );
-		$right_text = $this->security->sanitize_textarea( $right_text );
+		if ( ! is_string( $left_text ) || ! is_string( $right_text ) ) {
+			return new WP_Error( 'oomt_text_compare_empty', __( 'Please enter text in at least one column.', 'oriole-one-master-tools' ) );
+		}
+
+		if ( strlen( $left_text ) > 200000 || strlen( $right_text ) > 200000 ) {
+			return new WP_Error( 'oomt_text_compare_too_large', __( 'Input is too large. Please submit no more than 200,000 bytes.', 'oriole-one-master-tools' ) );
+		}
 
 		if ( '' === trim( $left_text ) && '' === trim( $right_text ) ) {
 			return new WP_Error( 'oomt_text_compare_empty', __( 'Please enter text in at least one column.', 'oriole-one-master-tools' ) );

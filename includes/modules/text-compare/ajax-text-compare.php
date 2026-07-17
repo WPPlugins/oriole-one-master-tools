@@ -52,13 +52,25 @@ class OOMT_Text_Compare_Ajax {
 			wp_send_json_error( array( 'message' => __( 'AJAX is disabled for this tool.', 'oriole-one-master-tools' ) ), 503 );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
-		$left_text = isset( $_POST['left_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['left_text'] ) ) : '';
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
-		$right_text = isset( $_POST['right_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['right_text'] ) ) : '';
-
-		if ( strlen( (string) $left_text ) > 200000 || strlen( (string) $right_text ) > 200000 ) {
-			wp_send_json_error( array( 'message' => __( 'Input is too large. Please compare smaller text blocks.', 'oriole-one-master-tools' ) ), 400 );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		if ( ! array_key_exists( 'left_text', $_POST ) ) {
+			$left_text = '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		} elseif ( is_string( $_POST['left_text'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above. Literal comparison text is type/length validated by compare_text() and escaped at its output context; markup stripping is the defect being repaired.
+			$left_text = wp_unslash( $_POST['left_text'] );
+		} else {
+			$left_text = array();
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		if ( ! array_key_exists( 'right_text', $_POST ) ) {
+			$right_text = '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		} elseif ( is_string( $_POST['right_text'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above. Literal comparison text is type/length validated by compare_text() and escaped at its output context; markup stripping is the defect being repaired.
+			$right_text = wp_unslash( $_POST['right_text'] );
+		} else {
+			$right_text = array();
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().

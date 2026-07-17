@@ -53,11 +53,23 @@ class OOMT_DNS_Ajax {
 			wp_send_json_error( array( 'message' => __( 'AJAX is disabled for this tool.', 'oriole-one-master-tools' ) ), 503 );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
-		$domain      = isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( $_POST['domain'] ) ) : '';
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
-		$record_type = isset( $_POST['record_type'] ) ? sanitize_key( wp_unslash( $_POST['record_type'] ) ) : 'A';
-		$result      = $this->module->lookup( $domain, $record_type );
+		$domain = '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		if ( isset( $_POST['domain'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Domain is type/length/label validated by lookup().
+			$domain = is_string( $_POST['domain'] ) ? wp_unslash( $_POST['domain'] ) : array();
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		if ( ! array_key_exists( 'record_type', $_POST ) ) {
+			$record_type = 'A';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		} elseif ( is_scalar( $_POST['record_type'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above. The complete scalar is unslashed here and exact-allowlist validated by lookup(); a stripping sanitizer would recreate P6 selector bypass.
+			$record_type = wp_unslash( $_POST['record_type'] );
+		} else {
+			$record_type = array();
+		}
+		$result = $this->module->lookup( $domain, $record_type );
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );

@@ -296,7 +296,7 @@
 .oomt-form textarea:focus,
 .oomt-form input:focus,
 .oomt-form select:focus {
-  outline: 2px solid rgba(37, 99, 235, 0.3);
+  outline: 2px solid var(--oomt-form-border-focus, #2563eb);
   outline-offset: 2px;
 }
 
@@ -329,7 +329,7 @@
 }
 
 .oomt-tab-btn.is-active .oomt-tab-btn-meta {
-  color: rgba(255, 255, 255, 0.85);
+  color: #fff;
 }
 
 /* Shared front-end form system.

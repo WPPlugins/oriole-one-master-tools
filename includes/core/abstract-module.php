@@ -101,4 +101,20 @@ abstract class OOMT_Module_Base {
 
 		return $this->render_panel( false );
 	}
+
+	/**
+	 * Render the shared front-end nonce with an instance-scoped element ID.
+	 *
+	 * The nonce action and field name are public request-contract values. Only
+	 * the DOM ID varies so multiple shortcode forms remain valid in one page.
+	 *
+	 * @param string $instance_id Shortcode instance identifier.
+	 * @return void
+	 */
+	protected function render_front_nonce_field( $instance_id ) {
+		?>
+		<input type="hidden" id="<?php echo esc_attr( $instance_id . '-nonce' ); ?>" name="oomt_front_nonce" value="<?php echo esc_attr( wp_create_nonce( 'oomt_nonce' ) ); ?>" data-oomt-id="oomt_front_nonce" />
+		<?php
+		wp_referer_field();
+	}
 }
