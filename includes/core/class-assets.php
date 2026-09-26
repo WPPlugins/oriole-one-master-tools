@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Front-end asset registration class.
+ */
 class OOMT_Assets {
 
 	/**
@@ -98,22 +101,22 @@ class OOMT_Assets {
 			'oomt-main',
 			'OOMTData',
 			array(
-				'ajaxUrl'        => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
-				'ajax_url'       => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
-				'nonce'          => wp_create_nonce( 'oomt_nonce' ),
-				'copyLabel'      => __( 'Copied!', 'oriole-one-master-tools' ),
-				'copyText'       => __( 'Copy', 'oriole-one-master-tools' ),
-				'copiedMessage'  => __( 'Copied to clipboard.', 'oriole-one-master-tools' ),
-				'copyFailedText' => __( 'Copy failed.', 'oriole-one-master-tools' ),
-				'workingText'    => __( 'Working…', 'oriole-one-master-tools' ),
-				'lightModeText'  => __( 'Light mode', 'oriole-one-master-tools' ),
-				'darkModeText'   => __( 'Dark mode', 'oriole-one-master-tools' ),
-				'strengthWeak'   => __( 'Weak', 'oriole-one-master-tools' ),
-				'strengthFair'   => __( 'Fair', 'oriole-one-master-tools' ),
-				'strengthStrong' => __( 'Strong', 'oriole-one-master-tools' ),
+				'ajaxUrl'            => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
+				'ajax_url'           => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
+				'nonce'              => wp_create_nonce( 'oomt_nonce' ),
+				'copyLabel'          => __( 'Copied!', 'oriole-one-master-tools' ),
+				'copyText'           => __( 'Copy', 'oriole-one-master-tools' ),
+				'copiedMessage'      => __( 'Copied to clipboard.', 'oriole-one-master-tools' ),
+				'copyFailedText'     => __( 'Copy failed.', 'oriole-one-master-tools' ),
+				'workingText'        => __( 'Working…', 'oriole-one-master-tools' ),
+				'lightModeText'      => __( 'Light mode', 'oriole-one-master-tools' ),
+				'darkModeText'       => __( 'Dark mode', 'oriole-one-master-tools' ),
+				'strengthWeak'       => __( 'Weak', 'oriole-one-master-tools' ),
+				'strengthFair'       => __( 'Fair', 'oriole-one-master-tools' ),
+				'strengthStrong'     => __( 'Strong', 'oriole-one-master-tools' ),
 				'strengthVeryStrong' => __( 'Very Strong', 'oriole-one-master-tools' ),
-				'errorText'      => __( 'Something went wrong. Please try again.', 'oriole-one-master-tools' ),
-				'resultsUpdated' => __( 'Results updated.', 'oriole-one-master-tools' ),
+				'errorText'          => __( 'Something went wrong. Please try again.', 'oriole-one-master-tools' ),
+				'resultsUpdated'     => __( 'Results updated.', 'oriole-one-master-tools' ),
 			)
 		);
 
@@ -183,9 +186,9 @@ class OOMT_Assets {
 	 */
 	private function content_contains_enabled_shortcode( $content ) {
 		$shortcodes = array(
-			'oomt_morse'             => 'morse_enabled',
-			'oomt_subnet'            => 'subnet_enabled',
-			'oomt_subnet_divider'    => 'subnet_enabled',
+			'oomt_morse'              => 'morse_enabled',
+			'oomt_subnet'             => 'subnet_enabled',
+			'oomt_subnet_divider'     => 'subnet_enabled',
 			'oomt_clean'              => 'cleaner_enabled',
 			'oomt_hash'               => 'hash_enabled',
 			'oomt_dns'                => 'dns_enabled',

@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Main plugin loader class.
+ */
 class OOMT_Loader {
 
 	/**
@@ -80,10 +83,10 @@ class OOMT_Loader {
 		$this->load_dependencies();
 		OOMT_Upgrader::init();
 
-		$this->security = new OOMT_Security();
-		$this->assets   = OOMT_Assets::get_instance();
-		$subnet_module  = new OOMT_Subnet_Module( $this->assets, $this->security );
-		$this->modules  = array(
+		$this->security      = new OOMT_Security();
+		$this->assets        = OOMT_Assets::get_instance();
+		$subnet_module       = new OOMT_Subnet_Module( $this->assets, $this->security );
+		$this->modules       = array(
 			'morse'          => new OOMT_Morse_Module( $this->assets, $this->security ),
 			'subnet'         => $subnet_module,
 			'subnet_divider' => new OOMT_Subnet_Divider_Module( $this->assets, $this->security, $subnet_module ),
@@ -95,7 +98,7 @@ class OOMT_Loader {
 			'public_ip'      => new OOMT_Public_IP_Module( $this->assets, $this->security ),
 			'ip_lookup'      => new OOMT_IP_Lookup_Module( $this->assets, $this->security ),
 		);
-		$this->ajax     = new OOMT_Ajax( $this->modules, $this->security );
+		$this->ajax          = new OOMT_Ajax( $this->modules, $this->security );
 		$this->ajax_handlers = array(
 			new OOMT_Subnet_Ajax( $this->modules['subnet'], $this->security ),
 			new OOMT_Hash_Ajax( $this->modules['hash'], $this->security ),
@@ -229,7 +232,7 @@ class OOMT_Loader {
 			</div>
 
 			<div class="oomt-suite-layout">
-				<div class="oomt-tabs-nav" role="tablist" aria-label="<?php echo esc_attr__( 'Oriole One Master Tools', 'oriole-one-master-tools' ); ?>">
+				<div class="oomt-tabs-nav" role="tablist" aria-label="<?php echo esc_attr__( 'OrioleOne Master Tools', 'oriole-one-master-tools' ); ?>">
 					<?php $is_first = true; ?>
 					<?php foreach ( $enabled_modules as $key => $module ) : ?>
 						<button

@@ -1,11 +1,11 @@
-=== Oriole One Master Tools ===
+=== OrioleOne Master Tools ===
 Contributors: rashidsharafat
 Donate link:
 Tags: utilities, dns, subnet, morse, hash
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ WordPress utility suite for Morse, subnet, DNS, text cleaning, hash, text compar
 
 == Description ==
 
-Oriole One Master Tools provides a clean collection of lightweight utilities through simple shortcodes and a centralized admin settings page.
+OrioleOne Master Tools provides a clean collection of lightweight utilities through simple shortcodes and a centralized admin settings page.
 
 The plugin is designed for sites that need reliable technical helpers without installing multiple separate plugins.
 
@@ -53,7 +53,7 @@ The plugin is designed for sites that need reliable technical helpers without in
 1. In your WordPress admin, go to Plugins and select Add New.
 2. Click Upload Plugin and choose the plugin ZIP file.
 3. Click Install Now, then Activate.
-4. After activation, open the Oriole One Master Tools admin page from your dashboard menu.
+4. After activation, open the OrioleOne Master Tools admin page from your dashboard menu.
 5. Review the default settings for each tool and save any changes you want.
 6. Add one of the included shortcodes to a page, post, or widget-ready area.
 7. Visit the front end to confirm the selected tool is displaying correctly.
@@ -126,6 +126,12 @@ No. MD5 and SHA1 remain available as intentional text-hash and compatibility opt
 5. Combined tools view using the all-in-one shortcode.
 
 == Changelog ==
+
+= 2.1.1 =
+* Normalized brand naming strictly to single-word "OrioleOne" across entrypoint, documentation, and UI components.
+* Modernized JavaScript assets to strict ES6+ block scoping and WordPress script standards.
+* Refactored CSS selectors to resolve descending specificity violations and optimize theme compatibility.
+* Verified compatibility with WordPress 7.1 and updated project toolchain isolation.
 
 = 2.1.0 =
 * Fixed conditional front-end script loading and restored functional forms in the combined tools shortcode.

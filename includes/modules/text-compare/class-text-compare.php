@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Text compare module class.
+ */
 class OOMT_Text_Compare_Module extends OOMT_Module_Base {
 
 	/**
@@ -81,11 +84,11 @@ class OOMT_Text_Compare_Module extends OOMT_Module_Base {
 		}
 
 		$this->assets->enqueue_assets();
-		$instance_id                = wp_unique_id( 'oomt-text-compare-' );
-		$embedded                   = (bool) $embedded;
-		$default_ignore_whitespace  = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'text_compare_ignore_whitespace_default', 0 ) : false;
-		$default_ignore_case        = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'text_compare_ignore_case_default', 0 ) : false;
-		$theme_class                = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$instance_id               = wp_unique_id( 'oomt-text-compare-' );
+		$embedded                  = (bool) $embedded;
+		$default_ignore_whitespace = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'text_compare_ignore_whitespace_default', 0 ) : false;
+		$default_ignore_case       = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'text_compare_ignore_case_default', 0 ) : false;
+		$theme_class               = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/text-compare/view.php';
@@ -129,19 +132,19 @@ class OOMT_Text_Compare_Module extends OOMT_Module_Base {
 			$right_lines = array( $right_text );
 		}
 
-		$max_lines = max( count( $left_lines ), count( $right_lines ) );
-		$counts    = array(
+		$max_lines  = max( count( $left_lines ), count( $right_lines ) );
+		$counts     = array(
 			'added'   => 0,
 			'removed' => 0,
 			'changed' => 0,
 			'same'    => 0,
 		);
-		$diff_text = array();
-		$html      = '<div class="oomt-diff-results">';
-		$html     .= '<div class="oomt-diff-grid">';
-		$html     .= '<div class="oomt-diff-col"><h4>' . esc_html__( 'Source', 'oriole-one-master-tools' ) . '</h4>';
-		$html     .= '<div class="oomt-diff-lines">';
-		$right_col = '<div class="oomt-diff-col"><h4>' . esc_html__( 'Compared', 'oriole-one-master-tools' ) . '</h4>';
+		$diff_text  = array();
+		$html       = '<div class="oomt-diff-results">';
+		$html      .= '<div class="oomt-diff-grid">';
+		$html      .= '<div class="oomt-diff-col"><h4>' . esc_html__( 'Source', 'oriole-one-master-tools' ) . '</h4>';
+		$html      .= '<div class="oomt-diff-lines">';
+		$right_col  = '<div class="oomt-diff-col"><h4>' . esc_html__( 'Compared', 'oriole-one-master-tools' ) . '</h4>';
 		$right_col .= '<div class="oomt-diff-lines">';
 
 		for ( $i = 0; $i < $max_lines; $i++ ) {
@@ -160,7 +163,7 @@ class OOMT_Text_Compare_Module extends OOMT_Module_Base {
 				$status = 'changed';
 			}
 
-			$counts[ $status ]++;
+			++$counts[ $status ];
 
 			if ( 'added' === $status ) {
 				$diff_text[] = '+ ' . $right_line;
@@ -191,15 +194,15 @@ class OOMT_Text_Compare_Module extends OOMT_Module_Base {
 		$html      .= '</div>';
 		$html      .= '<div class="oomt-diff-stats">';
 		/* translators: %d is the number of added lines in the diff. */
-		$html      .= '<span class="oomt-diff-pill is-added">' . sprintf( esc_html__( 'Added: %d', 'oriole-one-master-tools' ), $counts['added'] ) . '</span>';
+		$html .= '<span class="oomt-diff-pill is-added">' . sprintf( esc_html__( 'Added: %d', 'oriole-one-master-tools' ), $counts['added'] ) . '</span>';
 		/* translators: %d is the number of removed lines in the diff. */
-		$html      .= '<span class="oomt-diff-pill is-removed">' . sprintf( esc_html__( 'Removed: %d', 'oriole-one-master-tools' ), $counts['removed'] ) . '</span>';
+		$html .= '<span class="oomt-diff-pill is-removed">' . sprintf( esc_html__( 'Removed: %d', 'oriole-one-master-tools' ), $counts['removed'] ) . '</span>';
 		/* translators: %d is the number of changed lines in the diff. */
-		$html      .= '<span class="oomt-diff-pill is-changed">' . sprintf( esc_html__( 'Changed: %d', 'oriole-one-master-tools' ), $counts['changed'] ) . '</span>';
+		$html .= '<span class="oomt-diff-pill is-changed">' . sprintf( esc_html__( 'Changed: %d', 'oriole-one-master-tools' ), $counts['changed'] ) . '</span>';
 		/* translators: %d is the number of unchanged lines in the diff. */
-		$html      .= '<span class="oomt-diff-pill is-same">' . sprintf( esc_html__( 'Unchanged: %d', 'oriole-one-master-tools' ), $counts['same'] ) . '</span>';
-		$html      .= '</div>';
-		$html      .= '</div>';
+		$html .= '<span class="oomt-diff-pill is-same">' . sprintf( esc_html__( 'Unchanged: %d', 'oriole-one-master-tools' ), $counts['same'] ) . '</span>';
+		$html .= '</div>';
+		$html .= '</div>';
 
 		$summary = array(
 			/* translators: %d is the number of added lines in the diff summary. */

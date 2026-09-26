@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Password generator AJAX handler class.
+ */
 class OOMT_Password_Generator_Ajax {
 
 	/**

@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Central AJAX router class.
+ */
 class OOMT_Ajax {
 
 	/**

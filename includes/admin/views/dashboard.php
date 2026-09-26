@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="oomt-admin-grid two-col">
 	<div class="oomt-admin-card">
 		<h2><?php esc_html_e( 'Plugin Overview', 'oriole-one-master-tools' ); ?></h2>
-		<p><?php esc_html_e( 'Oriole One Master Tools provides modular utilities for Morse conversion, subnet calculation, text cleaning, hashing, and safe DNS lookups.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'OrioleOne Master Tools provides modular utilities for Morse conversion, subnet calculation, text cleaning, hashing, and safe DNS lookups.', 'oriole-one-master-tools' ); ?></p>
 		<ul class="oomt-admin-list">
 			<li><?php esc_html_e( 'Use the tool-specific tabs to enable or disable modules.', 'oriole-one-master-tools' ); ?></li>
 			<li><?php esc_html_e( 'Adjust defaults without editing code.', 'oriole-one-master-tools' ); ?></li>

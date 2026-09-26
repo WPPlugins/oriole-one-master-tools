@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Subnet calculator module class.
+ */
 class OOMT_Subnet_Module extends OOMT_Module_Base {
 
 	/**
@@ -134,11 +137,10 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$mask_ip      = $this->octets_to_ip( $mask_octets );
 		$total_ips    = $this->total_address_count( $cidr );
 		$usable_hosts = $this->calculate_usable_hosts( $cidr, $total_ips );
-		$range              = $this->calculate_range( $network_octets, $broadcast_octets, $cidr );
+		$range        = $this->calculate_range( $network_octets, $broadcast_octets, $cidr );
 		/* translators: %d: Total usable host count. */
 		$total_hosts_format = preg_replace( '/%(?:\d+\$)?d/', '%s', __( 'Total Hosts: %d', 'oriole-one-master-tools' ), 1 );
-
-		$summary_lines = array(
+		$summary_lines      = array(
 			/* translators: %s: Calculated network address. */
 			sprintf( __( 'Network Address: %s', 'oriole-one-master-tools' ), $network_ip ),
 			/* translators: %s: Calculated broadcast address. */
@@ -151,7 +153,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			sprintf( __( 'Last Usable IP: %s', 'oriole-one-master-tools' ), $range['end'] ),
 			sprintf( $total_hosts_format, $usable_hosts ),
 		);
-		$summary       = implode( "\n", $summary_lines );
+		$summary            = implode( "\n", $summary_lines );
 
 		$html  = '<div class="oomt-subnet-summary">';
 		$html .= '<p>' . esc_html__( 'Subnet calculation completed successfully. Copy any field below for quick reuse.', 'oriole-one-master-tools' ) . '</p>';
@@ -204,16 +206,16 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 
 		return max( (int) $total_ip - 2, 0 );
 	}
-
 	/**
 	 * Calculate usable IP range.
 	 *
 	 * @param array $network   Network octets.
 	 * @param array $broadcast Broadcast octets.
-	 * @param int $cidr      CIDR value.
+	 * @param int   $cidr      CIDR value.
 	 * @return array
 	 */
 	private function calculate_range( $network, $broadcast, $cidr ) {
+
 		if ( 32 === (int) $cidr ) {
 			$single = $this->octets_to_ip( $network );
 			return array(
@@ -234,11 +236,10 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			'end'   => $this->octets_to_ip( $this->decrement_octets( $broadcast ) ),
 		);
 	}
-
 	/**
 	 * Render additional subnet details.
 	 *
-	 * @param int $cidr      CIDR bits.
+	 * @param int        $cidr      CIDR bits.
 	 * @param array      $mask      Mask octets.
 	 * @param int|string $total_ips Total IP count.
 	 * @return string
@@ -247,21 +248,21 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$host_bits       = 32 - (int) $cidr;
 		$wildcard_octets = array_map(
 			function ( $octet ) {
+
 				return 255 - $octet;
 			},
 			$mask
 		);
-		$wildcard_mask = $this->octets_to_ip( $wildcard_octets );
-
-		$html  = '<div class="oomt-explanation">';
-		$html .= '<h4>' . esc_html__( 'Advanced details', 'oriole-one-master-tools' ) . '</h4>';
-		$html .= '<ul>';
-		$html .= '<li><strong>' . esc_html__( 'Network bits:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $cidr ) . '</li>';
-		$html .= '<li><strong>' . esc_html__( 'Host bits:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $host_bits ) . '</li>';
-		$html .= '<li><strong>' . esc_html__( 'Total addresses:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $total_ips ) . '</li>';
-		$html .= '<li><strong>' . esc_html__( 'Wildcard mask:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( $wildcard_mask ) . '</li>';
-		$html .= '</ul>';
-		$html .= '</div>';
+		$wildcard_mask   = $this->octets_to_ip( $wildcard_octets );
+		$html            = '<div class="oomt-explanation">';
+		$html           .= '<h4>' . esc_html__( 'Advanced details', 'oriole-one-master-tools' ) . '</h4>';
+		$html           .= '<ul>';
+		$html           .= '<li><strong>' . esc_html__( 'Network bits:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $cidr ) . '</li>';
+		$html           .= '<li><strong>' . esc_html__( 'Host bits:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $host_bits ) . '</li>';
+		$html           .= '<li><strong>' . esc_html__( 'Total addresses:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( (string) $total_ips ) . '</li>';
+		$html           .= '<li><strong>' . esc_html__( 'Wildcard mask:', 'oriole-one-master-tools' ) . '</strong> ' . esc_html( $wildcard_mask ) . '</li>';
+		$html           .= '</ul>';
+		$html           .= '</div>';
 
 		return $html;
 	}
@@ -283,14 +284,14 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$html .= '<h4>' . esc_html__( 'Bit-level explanation', 'oriole-one-master-tools' ) . '</h4>';
 		/* translators: %1$d: CIDR network bits, %2$d: remaining host bits. */
 		$cidr_explanation = sprintf( __( 'CIDR /%1$d means the first %1$d bits define the network and the remaining %2$d bits are available for hosts.', 'oriole-one-master-tools' ), $cidr, $host_bits );
-		$html .= '<p>' . esc_html( $cidr_explanation ) . '</p>';
-		$html .= '<div class="oomt-binary-grid">';
-		$html .= '<div><strong>' . esc_html__( 'IP', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $ip ) ) . '</span></div>';
-		$html .= '<div><strong>' . esc_html__( 'Mask', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $mask_ip ) ) . '</span></div>';
-		$html .= '<div><strong>' . esc_html__( 'Network', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $network_ip ) ) . '</span></div>';
-		$html .= '<div><strong>' . esc_html__( 'Broadcast', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $broadcast_ip ) ) . '</span></div>';
-		$html .= '</div>';
-		$html .= '</div>';
+		$html            .= '<p>' . esc_html( $cidr_explanation ) . '</p>';
+		$html            .= '<div class="oomt-binary-grid">';
+		$html            .= '<div><strong>' . esc_html__( 'IP', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $ip ) ) . '</span></div>';
+		$html            .= '<div><strong>' . esc_html__( 'Mask', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $mask_ip ) ) . '</span></div>';
+		$html            .= '<div><strong>' . esc_html__( 'Network', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $network_ip ) ) . '</span></div>';
+		$html            .= '<div><strong>' . esc_html__( 'Broadcast', 'oriole-one-master-tools' ) . '</strong><span>' . esc_html( $this->ip_to_binary( $broadcast_ip ) ) . '</span></div>';
+		$html            .= '</div>';
+		$html            .= '</div>';
 
 		return $html;
 	}
@@ -302,6 +303,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return string
 	 */
 	private function ip_to_binary( $ip ) {
+
 		$octets = explode( '.', $ip );
 		$binary = array();
 
@@ -319,6 +321,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function ip_to_octets( $ip ) {
+
 		return array_map( 'intval', explode( '.', $ip ) );
 	}
 
@@ -329,6 +332,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return string
 	 */
 	private function octets_to_ip( $octets ) {
+
 		return implode( '.', array_map( 'strval', $octets ) );
 	}
 
@@ -339,6 +343,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function mask_to_octets( $cidr ) {
+
 		$mask = array();
 
 		for ( $index = 0; $index < 4; $index++ ) {
@@ -357,6 +362,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function apply_network_mask( $ip, $mask ) {
+
 		$network = array();
 
 		for ( $index = 0; $index < 4; $index++ ) {
@@ -374,6 +380,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function broadcast_octets( $network, $mask ) {
+
 		$broadcast = array();
 
 		for ( $index = 0; $index < 4; $index++ ) {
@@ -390,9 +397,10 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function increment_octets( $octets ) {
+
 		for ( $index = 3; $index >= 0; $index-- ) {
 			if ( $octets[ $index ] < 255 ) {
-				$octets[ $index ]++;
+				++$octets[ $index ];
 				break;
 			}
 			$octets[ $index ] = 0;
@@ -408,9 +416,10 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function decrement_octets( $octets ) {
+
 		for ( $index = 3; $index >= 0; $index-- ) {
 			if ( $octets[ $index ] > 0 ) {
-				$octets[ $index ]--;
+				--$octets[ $index ];
 				break;
 			}
 			$octets[ $index ] = 255;
@@ -426,10 +435,41 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return string
 	 */
 	private function total_address_count( $cidr ) {
+
 		$counts = array(
-			'4294967296', '2147483648', '1073741824', '536870912', '268435456', '134217728', '67108864', '33554432', '16777216',
-			'8388608', '4194304', '2097152', '1048576', '524288', '262144', '131072', '65536', '32768', '16384', '8192', '4096',
-			'2048', '1024', '512', '256', '128', '64', '32', '16', '8', '4', '2', '1',
+			'4294967296',
+			'2147483648',
+			'1073741824',
+			'536870912',
+			'268435456',
+			'134217728',
+			'67108864',
+			'33554432',
+			'16777216',
+			'8388608',
+			'4194304',
+			'2097152',
+			'1048576',
+			'524288',
+			'262144',
+			'131072',
+			'65536',
+			'32768',
+			'16384',
+			'8192',
+			'4096',
+			'2048',
+			'1024',
+			'512',
+			'256',
+			'128',
+			'64',
+			'32',
+			'16',
+			'8',
+			'4',
+			'2',
+			'1',
 		);
 
 		return $counts[ (int) $cidr ];
@@ -445,6 +485,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function child_network_octets( $base_network, $parent_cidr, $child_cidr, $index ) {
+
 		$binary = '';
 		foreach ( $base_network as $octet ) {
 			$binary .= str_pad( decbin( $octet ), 8, '0', STR_PAD_LEFT );
@@ -452,7 +493,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 
 		$child_bits = (int) $child_cidr - (int) $parent_cidr;
 		$binary     = substr( $binary, 0, (int) $parent_cidr )
-			. str_pad( decbin( $index ), $child_bits, '0', STR_PAD_LEFT )
+		. str_pad( decbin( $index ), $child_bits, '0', STR_PAD_LEFT )
 			. str_repeat( '0', 32 - (int) $child_cidr );
 
 		return array(
@@ -462,7 +503,6 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			bindec( substr( $binary, 24, 8 ) ),
 		);
 	}
-
 	/**
 	 * Divide a network into N equal subnets.
 	 *
@@ -484,7 +524,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_invalid_cidr_notation', __( 'Please enter the network in CIDR notation, e.g. 192.168.1.0/24.', 'oriole-one-master-tools' ) );
 		}
 
-		$parts = explode( '/', trim( $network_cidr ) );
+		$parts     = explode( '/', trim( $network_cidr ) );
 		$validated = $this->security->validate_ip_and_cidr( $parts[0], $parts[1] );
 		if ( is_wp_error( $validated ) ) {
 			return $validated;
@@ -528,16 +568,16 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$html   .= '<div class="oomt-subnet-divide-results">';
 		/* translators: %1$d: actual number of subnets created, %2$d: new CIDR mask, %3$d: usable hosts per subnet. */
 		$subnet_count_message = sprintf( __( '%1$d subnets created with /%2$d mask. Each subnet supports %3$d usable hosts.', 'oriole-one-master-tools' ), $actual_count, $new_cidr, $usable );
-		$html   .= '<h3>' . esc_html__( 'Subnet Split Results', 'oriole-one-master-tools' ) . '</h3>';
-		$html   .= '<p>' . esc_html( $subnet_count_message ) . '</p>';
-		$html   .= '<table class="oomt-divide-table"><thead><tr>';
-		$html   .= '<th scope="col">' . esc_html__( '#', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Network (CIDR)', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'First Usable IP', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Last Usable IP', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Broadcast IP', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '<th scope="col">' . esc_html__( 'Usable Hosts', 'oriole-one-master-tools' ) . '</th>';
-		$html   .= '</tr></thead><tbody>';
+		$html                .= '<h3>' . esc_html__( 'Subnet Split Results', 'oriole-one-master-tools' ) . '</h3>';
+		$html                .= '<p>' . esc_html( $subnet_count_message ) . '</p>';
+		$html                .= '<table class="oomt-divide-table"><thead><tr>';
+		$html                .= '<th scope="col">' . esc_html__( '#', 'oriole-one-master-tools' ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html__( 'Network (CIDR)', 'oriole-one-master-tools' ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html__( 'First Usable IP', 'oriole-one-master-tools' ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html__( 'Last Usable IP', 'oriole-one-master-tools' ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html__( 'Broadcast IP', 'oriole-one-master-tools' ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html__( 'Usable Hosts', 'oriole-one-master-tools' ) . '</th>';
+		$html                .= '</tr></thead><tbody>';
 
 		$summary_lines = array(
 			__( 'New Subnet Mask:', 'oriole-one-master-tools' ) . ' ' . $new_mask_ip . ' (/' . $new_cidr . ')',
@@ -550,8 +590,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			$range        = $this->calculate_range( $net_octets, $bcast_octets, $new_cidr );
 			$net_str      = $this->octets_to_ip( $net_octets );
 			$bcast_str    = $this->octets_to_ip( $bcast_octets );
-
-			$subnets[] = array(
+			$subnets[]    = array(
 				'network'   => $net_str . '/' . $new_cidr,
 				'mask'      => $new_mask_ip,
 				'first'     => $range['start'],
@@ -581,8 +620,8 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			'html'    => wp_kses_post( $html ),
 			'subnets' => $subnets,
 			'data'    => array(
-				'new_subnet_mask'   => $new_mask_ip . ' (/' . $new_cidr . ')',
-				'hosts_per_subnet'  => (string) $usable,
+				'new_subnet_mask'    => $new_mask_ip . ' (/' . $new_cidr . ')',
+				'hosts_per_subnet'   => (string) $usable,
 				'address_block_size' => (string) $addresses_per_subnet,
 			),
 		);

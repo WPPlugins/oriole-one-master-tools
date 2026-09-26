@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Abstract base class for all OOMT modules.
+ */
 abstract class OOMT_Module_Base {
 
 	/**
@@ -95,6 +98,7 @@ abstract class OOMT_Module_Base {
 	 * @return string
 	 */
 	public function render_shortcode() {
+
 		if ( ! $this->is_enabled() ) {
 			return '<p>' . esc_html( $this->get_disabled_message() ) . '</p>';
 		}
@@ -112,8 +116,10 @@ abstract class OOMT_Module_Base {
 	 * @return void
 	 */
 	protected function render_front_nonce_field( $instance_id ) {
+
 		?>
 		<input type="hidden" id="<?php echo esc_attr( $instance_id . '-nonce' ); ?>" name="oomt_front_nonce" value="<?php echo esc_attr( wp_create_nonce( 'oomt_nonce' ) ); ?>" data-oomt-id="oomt_front_nonce" />
+		
 		<?php
 		wp_referer_field();
 	}

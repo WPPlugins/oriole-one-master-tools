@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Public IP module class.
+ */
 class OOMT_Public_IP_Module extends OOMT_Module_Base {
 
 	/**
@@ -152,11 +155,11 @@ class OOMT_Public_IP_Module extends OOMT_Module_Base {
 				)
 			),
 			'data'   => array(
-				'public_ipv4'  => '' !== $ipv4 ? $ipv4 : __( 'Unavailable', 'oriole-one-master-tools' ),
-				'public_ipv6'  => '' !== $ipv6 ? $ipv6 : __( 'Unavailable', 'oriole-one-master-tools' ),
-				'isp'          => $details['isp'],
-				'country'      => $details['country'],
-				'region_city'  => $region_city,
+				'public_ipv4' => '' !== $ipv4 ? $ipv4 : __( 'Unavailable', 'oriole-one-master-tools' ),
+				'public_ipv6' => '' !== $ipv6 ? $ipv6 : __( 'Unavailable', 'oriole-one-master-tools' ),
+				'isp'         => $details['isp'],
+				'country'     => $details['country'],
+				'region_city' => $region_city,
 			),
 		);
 
@@ -208,7 +211,7 @@ class OOMT_Public_IP_Module extends OOMT_Module_Base {
 			return array();
 		}
 
-		$chain = array_map( 'trim', explode( ',', $header ) );
+		$chain   = array_map( 'trim', explode( ',', $header ) );
 		$chain[] = $remote;
 		for ( $index = count( $chain ) - 1; $index >= 0; $index-- ) {
 			$candidate = $chain[ $index ];

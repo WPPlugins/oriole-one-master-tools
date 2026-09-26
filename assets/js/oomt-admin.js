@@ -1,16 +1,22 @@
-(function () {
-    'use strict';
+( function () {
+	'use strict';
 
-    var config = window.OOMTAdminData || {};
+	const config = window.OOMTAdminData || {};
 
-    document.addEventListener('click', function (event) {
-        var button = event.target.closest('.oomt-reset-button');
-        if (!button) {
-            return;
-        }
+	document.addEventListener( 'click', function ( event ) {
+		const button = event.target.closest( '.oomt-reset-button' );
+		if ( ! button ) {
+			return;
+		}
 
-        if (!window.confirm(config.resetConfirm || 'Reset all plugin settings?')) {
-            event.preventDefault();
-        }
-    });
-})();
+		/* eslint-disable no-alert */
+		if (
+			! window.confirm(
+				config.resetConfirm || 'Reset all plugin settings?'
+			)
+		) {
+			event.preventDefault();
+		}
+		/* eslint-enable no-alert */
+	} );
+} )();

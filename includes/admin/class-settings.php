@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Admin settings registration and retrieval class.
+ */
 class OOMT_Admin_Settings {
 
 	/**
@@ -37,35 +40,35 @@ class OOMT_Admin_Settings {
 	 */
 	public static function get_defaults() {
 		return array(
-			'morse_enabled'                => 1,
-			'morse_default_mode'           => 'text_to_morse',
-			'morse_live_preview'           => 1,
-			'subnet_enabled'               => 1,
-			'subnet_show_binary'           => 1,
-			'subnet_show_advanced'         => 0,
-			'cleaner_enabled'              => 1,
-			'cleaner_remove_html'          => 1,
-			'cleaner_remove_inline_css'    => 1,
-			'cleaner_normalize_whitespace' => 1,
-			'cleaner_special_chars'        => 1,
-			'hash_enabled'                 => 1,
-			'hash_default_type'            => 'sha256',
-			'dns_enabled'                  => 1,
-			'dns_default_type'             => 'A',
-			'text_compare_enabled'            => 1,
+			'morse_enabled'                          => 1,
+			'morse_default_mode'                     => 'text_to_morse',
+			'morse_live_preview'                     => 1,
+			'subnet_enabled'                         => 1,
+			'subnet_show_binary'                     => 1,
+			'subnet_show_advanced'                   => 0,
+			'cleaner_enabled'                        => 1,
+			'cleaner_remove_html'                    => 1,
+			'cleaner_remove_inline_css'              => 1,
+			'cleaner_normalize_whitespace'           => 1,
+			'cleaner_special_chars'                  => 1,
+			'hash_enabled'                           => 1,
+			'hash_default_type'                      => 'sha256',
+			'dns_enabled'                            => 1,
+			'dns_default_type'                       => 'A',
+			'text_compare_enabled'                   => 1,
 			'text_compare_ignore_whitespace_default' => 0,
-			'text_compare_ignore_case_default' => 0,
-			'password_generator_enabled'   => 1,
-			'password_default_length'      => 16,
-			'password_default_count'       => 1,
-			'password_exclude_similar_default' => 0,
-			'public_ip_enabled'            => 1,
-			'ip_lookup_enabled'            => 1,
-			'ip_tools_cache_ttl'           => 600,
-			'ip_tools_http_timeout'        => 8,
-			'global_dark_mode'             => 0,
-			'global_enable_ajax'           => 1,
-			'global_conditional_assets'    => 1,
+			'text_compare_ignore_case_default'       => 0,
+			'password_generator_enabled'             => 1,
+			'password_default_length'                => 16,
+			'password_default_count'                 => 1,
+			'password_exclude_similar_default'       => 0,
+			'public_ip_enabled'                      => 1,
+			'ip_lookup_enabled'                      => 1,
+			'ip_tools_cache_ttl'                     => 600,
+			'ip_tools_http_timeout'                  => 8,
+			'global_dark_mode'                       => 0,
+			'global_enable_ajax'                     => 1,
+			'global_conditional_assets'              => 1,
 		);
 	}
 
@@ -91,18 +94,18 @@ class OOMT_Admin_Settings {
 	/**
 	 * Get a single setting value.
 	 *
-	 * @param string $key     Setting key.
-	 * @param mixed  $default Fallback value.
+	 * @param string $key           Setting key.
+	 * @param mixed  $default_value Fallback value.
 	 * @return mixed
 	 */
-	public static function get_setting( $key, $default = null ) {
+	public static function get_setting( $key, $default_value = null ) {
 		$options = self::get_options();
 
 		if ( array_key_exists( $key, $options ) ) {
 			return $options[ $key ];
 		}
 
-		return $default;
+		return $default_value;
 	}
 
 	/**
@@ -618,23 +621,23 @@ class OOMT_Admin_Settings {
 
 		check_admin_referer( 'oomt_settings_group-options' );
 
-		$input  = is_array( $input ) ? $input : array();
+		$input = is_array( $input ) ? $input : array();
 
 		// Start from current persisted values so saving one tab never resets another.
 		$output = self::get_options();
 
 		// Map each admin tab to the boolean keys it is responsible for.
 		$page_boolean_map = array(
-			'morse'    => array( 'morse_enabled', 'morse_live_preview' ),
-			'subnet'   => array( 'subnet_enabled', 'subnet_show_binary', 'subnet_show_advanced' ),
-			'cleaner'  => array( 'cleaner_enabled', 'cleaner_remove_html', 'cleaner_remove_inline_css', 'cleaner_normalize_whitespace', 'cleaner_special_chars' ),
-			'hash'     => array( 'hash_enabled' ),
-			'dns'      => array( 'dns_enabled' ),
+			'morse'        => array( 'morse_enabled', 'morse_live_preview' ),
+			'subnet'       => array( 'subnet_enabled', 'subnet_show_binary', 'subnet_show_advanced' ),
+			'cleaner'      => array( 'cleaner_enabled', 'cleaner_remove_html', 'cleaner_remove_inline_css', 'cleaner_normalize_whitespace', 'cleaner_special_chars' ),
+			'hash'         => array( 'hash_enabled' ),
+			'dns'          => array( 'dns_enabled' ),
 			'text_compare' => array( 'text_compare_enabled', 'text_compare_ignore_whitespace_default', 'text_compare_ignore_case_default' ),
-			'password' => array( 'password_generator_enabled', 'password_exclude_similar_default' ),
-			'public_ip' => array( 'public_ip_enabled' ),
-			'ip_lookup' => array( 'ip_lookup_enabled' ),
-			'settings' => array( 'global_dark_mode', 'global_enable_ajax', 'global_conditional_assets' ),
+			'password'     => array( 'password_generator_enabled', 'password_exclude_similar_default' ),
+			'public_ip'    => array( 'public_ip_enabled' ),
+			'ip_lookup'    => array( 'ip_lookup_enabled' ),
+			'settings'     => array( 'global_dark_mode', 'global_enable_ajax', 'global_conditional_assets' ),
 		);
 
 		$all_boolean_keys = array_merge( ...array_values( $page_boolean_map ) );
@@ -648,33 +651,33 @@ class OOMT_Admin_Settings {
 		}
 
 		if ( '' === $page || 'morse' === $page ) {
-			$mode                     = isset( $input['morse_default_mode'] ) ? sanitize_text_field( wp_unslash( $input['morse_default_mode'] ) ) : $output['morse_default_mode'];
+			$mode                         = isset( $input['morse_default_mode'] ) ? sanitize_text_field( wp_unslash( $input['morse_default_mode'] ) ) : $output['morse_default_mode'];
 			$output['morse_default_mode'] = in_array( $mode, array( 'text_to_morse', 'morse_to_text' ), true ) ? $mode : $output['morse_default_mode'];
 		}
 
 		if ( '' === $page || 'hash' === $page ) {
-			$hash_type               = isset( $input['hash_default_type'] ) ? sanitize_text_field( wp_unslash( $input['hash_default_type'] ) ) : $output['hash_default_type'];
+			$hash_type                   = isset( $input['hash_default_type'] ) ? sanitize_text_field( wp_unslash( $input['hash_default_type'] ) ) : $output['hash_default_type'];
 			$output['hash_default_type'] = in_array( $hash_type, array( 'md5', 'sha1', 'sha256', 'sha512' ), true ) ? $hash_type : $output['hash_default_type'];
 		}
 
 		if ( '' === $page || 'dns' === $page ) {
-			$dns_type               = isset( $input['dns_default_type'] ) ? sanitize_text_field( wp_unslash( $input['dns_default_type'] ) ) : $output['dns_default_type'];
+			$dns_type                   = isset( $input['dns_default_type'] ) ? sanitize_text_field( wp_unslash( $input['dns_default_type'] ) ) : $output['dns_default_type'];
 			$output['dns_default_type'] = in_array( $dns_type, array( 'A', 'AAAA', 'MX', 'TXT', 'CNAME' ), true ) ? $dns_type : $output['dns_default_type'];
 		}
 
 		if ( '' === $page || 'password' === $page ) {
-			$password_length             = isset( $input['password_default_length'] ) ? absint( wp_unslash( $input['password_default_length'] ) ) : (int) $output['password_default_length'];
+			$password_length                   = isset( $input['password_default_length'] ) ? absint( wp_unslash( $input['password_default_length'] ) ) : (int) $output['password_default_length'];
 			$output['password_default_length'] = in_array( $password_length, array( 8, 12, 16, 20, 24, 32, 48, 64 ), true ) ? $password_length : (int) $output['password_default_length'];
 
-			$password_count             = isset( $input['password_default_count'] ) ? absint( wp_unslash( $input['password_default_count'] ) ) : (int) $output['password_default_count'];
+			$password_count                   = isset( $input['password_default_count'] ) ? absint( wp_unslash( $input['password_default_count'] ) ) : (int) $output['password_default_count'];
 			$output['password_default_count'] = in_array( $password_count, array( 1, 2, 3, 5, 10 ), true ) ? $password_count : (int) $output['password_default_count'];
 		}
 
 		if ( '' === $page || 'ip_lookup' === $page ) {
-			$cache_ttl             = isset( $input['ip_tools_cache_ttl'] ) ? absint( wp_unslash( $input['ip_tools_cache_ttl'] ) ) : (int) $output['ip_tools_cache_ttl'];
+			$cache_ttl                    = isset( $input['ip_tools_cache_ttl'] ) ? absint( wp_unslash( $input['ip_tools_cache_ttl'] ) ) : (int) $output['ip_tools_cache_ttl'];
 			$output['ip_tools_cache_ttl'] = in_array( $cache_ttl, array( 60, 300, 600, 1800, 3600 ), true ) ? $cache_ttl : (int) $output['ip_tools_cache_ttl'];
 
-			$http_timeout             = isset( $input['ip_tools_http_timeout'] ) ? absint( wp_unslash( $input['ip_tools_http_timeout'] ) ) : (int) $output['ip_tools_http_timeout'];
+			$http_timeout                    = isset( $input['ip_tools_http_timeout'] ) ? absint( wp_unslash( $input['ip_tools_http_timeout'] ) ) : (int) $output['ip_tools_http_timeout'];
 			$output['ip_tools_http_timeout'] = in_array( $http_timeout, array( 3, 5, 8, 10 ), true ) ? $http_timeout : (int) $output['ip_tools_http_timeout'];
 		}
 
@@ -699,16 +702,16 @@ class OOMT_Admin_Settings {
 	 */
 	public function render_section_intro( $section ) {
 		$messages = array(
-			'oomt_morse_section'   => __( 'Control the visitor experience for the Morse conversion module.', 'oriole-one-master-tools' ),
-			'oomt_subnet_section'  => __( 'Choose which subnet details are shown by default.', 'oriole-one-master-tools' ),
-			'oomt_cleaner_section' => __( 'Set the default cleaning behavior for pasted text.', 'oriole-one-master-tools' ),
-			'oomt_hash_section'    => __( 'Control the hash generator module and choose the default algorithm.', 'oriole-one-master-tools' ),
-			'oomt_dns_section'     => __( 'Enable the DNS lookup tool and select the default record type.', 'oriole-one-master-tools' ),
+			'oomt_morse_section'        => __( 'Control the visitor experience for the Morse conversion module.', 'oriole-one-master-tools' ),
+			'oomt_subnet_section'       => __( 'Choose which subnet details are shown by default.', 'oriole-one-master-tools' ),
+			'oomt_cleaner_section'      => __( 'Set the default cleaning behavior for pasted text.', 'oriole-one-master-tools' ),
+			'oomt_hash_section'         => __( 'Control the hash generator module and choose the default algorithm.', 'oriole-one-master-tools' ),
+			'oomt_dns_section'          => __( 'Enable the DNS lookup tool and select the default record type.', 'oriole-one-master-tools' ),
 			'oomt_text_compare_section' => __( 'Control text comparison defaults for whitespace and case handling.', 'oriole-one-master-tools' ),
-			'oomt_password_section' => __( 'Set secure password generation defaults and output behavior.', 'oriole-one-master-tools' ),
-			'oomt_public_ip_section' => __( 'Enable public IP detection and visitor connection diagnostics.', 'oriole-one-master-tools' ),
-			'oomt_ip_lookup_section' => __( 'Configure IP lookup availability and request timeout behavior.', 'oriole-one-master-tools' ),
-			'oomt_global_section'  => __( 'Manage site-wide behavior, styling, and performance preferences.', 'oriole-one-master-tools' ),
+			'oomt_password_section'     => __( 'Set secure password generation defaults and output behavior.', 'oriole-one-master-tools' ),
+			'oomt_public_ip_section'    => __( 'Enable public IP detection and visitor connection diagnostics.', 'oriole-one-master-tools' ),
+			'oomt_ip_lookup_section'    => __( 'Configure IP lookup availability and request timeout behavior.', 'oriole-one-master-tools' ),
+			'oomt_global_section'       => __( 'Manage site-wide behavior, styling, and performance preferences.', 'oriole-one-master-tools' ),
 		);
 
 		if ( isset( $messages[ $section['id'] ] ) ) {

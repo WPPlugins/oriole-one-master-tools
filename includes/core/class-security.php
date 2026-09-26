@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Security and validation class.
+ */
 class OOMT_Security {
 
 	/**

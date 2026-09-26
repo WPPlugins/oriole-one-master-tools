@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Morse code module class.
+ */
 class OOMT_Morse_Module extends OOMT_Module_Base {
 
 	/**
@@ -150,10 +153,10 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 		}
 
 		$this->assets->enqueue_assets();
-		$instance_id       = wp_unique_id( 'oomt-morse-' );
-		$embedded          = (bool) $embedded;
-		$default_mode      = class_exists( 'OOMT_Admin_Settings' ) ? OOMT_Admin_Settings::get_setting( 'morse_default_mode', 'text_to_morse' ) : 'text_to_morse';
-		$theme_class       = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$instance_id  = wp_unique_id( 'oomt-morse-' );
+		$embedded     = (bool) $embedded;
+		$default_mode = class_exists( 'OOMT_Admin_Settings' ) ? OOMT_Admin_Settings::get_setting( 'morse_default_mode', 'text_to_morse' ) : 'text_to_morse';
+		$theme_class  = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/morse/view.php';
@@ -267,7 +270,7 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 
 			if ( ! $valid ) {
 				$characters[] = "\xef\xbf\xbd";
-				$offset++;
+				++$offset;
 				continue;
 			}
 

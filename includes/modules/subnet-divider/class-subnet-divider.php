@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Subnet divider module class.
+ */
 class OOMT_Subnet_Divider_Module extends OOMT_Module_Base {
 
 	/**
@@ -24,9 +27,9 @@ class OOMT_Subnet_Divider_Module extends OOMT_Module_Base {
 	/**
 	 * Constructor.
 	 *
-	 * @param OOMT_Assets         $assets        Assets manager.
-	 * @param OOMT_Security       $security      Security helper.
-	 * @param OOMT_Subnet_Module  $subnet_module Existing subnet module.
+	 * @param OOMT_Assets        $assets        Assets manager.
+	 * @param OOMT_Security      $security      Security helper.
+	 * @param OOMT_Subnet_Module $subnet_module Existing subnet module.
 	 */
 	public function __construct( $assets, $security, $subnet_module ) {
 		$this->assets        = $assets;

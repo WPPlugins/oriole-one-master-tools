@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * DNS lookup AJAX handler class.
+ */
 class OOMT_DNS_Ajax {
 
 	/**

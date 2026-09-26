@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Hash generator module class.
+ */
 class OOMT_Hash_Module extends OOMT_Module_Base {
 
 	/**

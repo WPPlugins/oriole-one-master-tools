@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Hash generator AJAX handler class.
+ */
 class OOMT_Hash_Ajax {
 
 	/**
@@ -69,7 +72,7 @@ class OOMT_Hash_Ajax {
 		} else {
 			$hash_type = array();
 		}
-		$result    = $this->module->generate_hash( $text, $hash_type );
+		$result = $this->module->generate_hash( $text, $hash_type );
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );

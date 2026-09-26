@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Text compare AJAX handler class.
+ */
 class OOMT_Text_Compare_Ajax {
 
 	/**

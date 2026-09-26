@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Password generator module class.
+ */
 class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 
 	/**
@@ -81,12 +84,12 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 		}
 
 		$this->assets->enqueue_assets();
-		$instance_id              = wp_unique_id( 'oomt-password-' );
-		$embedded                 = (bool) $embedded;
-		$default_length           = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'password_default_length', 16 ) : 16;
-		$default_count            = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'password_default_count', 1 ) : 1;
-		$default_exclude_similar  = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'password_exclude_similar_default', 0 ) : false;
-		$theme_class              = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$instance_id             = wp_unique_id( 'oomt-password-' );
+		$embedded                = (bool) $embedded;
+		$default_length          = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'password_default_length', 16 ) : 16;
+		$default_count           = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'password_default_count', 1 ) : 1;
+		$default_exclude_similar = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'password_exclude_similar_default', 0 ) : false;
+		$theme_class             = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/password-generator/view.php';
@@ -214,13 +217,15 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 			$chars[] = $this->random_character( $set );
 		}
 
-		while ( count( $chars ) < $length ) {
+		$chars_count = count( $chars );
+		while ( $chars_count < $length ) {
 			$chars[] = $this->random_character( $pool );
+			++$chars_count;
 		}
 
 		for ( $i = count( $chars ) - 1; $i > 0; $i-- ) {
-			$j = $this->secure_random_int( 0, $i );
-			$temp = $chars[ $i ];
+			$j           = $this->secure_random_int( 0, $i );
+			$temp        = $chars[ $i ];
 			$chars[ $i ] = $chars[ $j ];
 			$chars[ $j ] = $temp;
 		}

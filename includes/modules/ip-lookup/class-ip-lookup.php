@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * IP lookup module class.
+ */
 class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 
 	/**

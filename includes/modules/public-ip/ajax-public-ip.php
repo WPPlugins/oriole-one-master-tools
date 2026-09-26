@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Public IP AJAX handler class.
+ */
 class OOMT_Public_IP_Ajax {
 
 	/**

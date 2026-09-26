@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Text cleaner module class.
+ */
 class OOMT_Cleaner_Module extends OOMT_Module_Base {
 
 	/**
@@ -92,13 +95,13 @@ class OOMT_Cleaner_Module extends OOMT_Module_Base {
 		}
 
 		$this->assets->enqueue_assets();
-		$instance_id                   = wp_unique_id( 'oomt-cleaner-' );
-		$embedded                      = (bool) $embedded;
-		$default_strip_html            = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_remove_html', 1 ) : true;
-		$default_strip_css             = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_remove_inline_css', 1 ) : true;
-		$default_normalize_whitespace  = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_normalize_whitespace', 1 ) : true;
-		$default_strip_special         = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_special_chars', 1 ) : true;
-		$theme_class                   = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$instance_id                  = wp_unique_id( 'oomt-cleaner-' );
+		$embedded                     = (bool) $embedded;
+		$default_strip_html           = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_remove_html', 1 ) : true;
+		$default_strip_css            = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_remove_inline_css', 1 ) : true;
+		$default_normalize_whitespace = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_normalize_whitespace', 1 ) : true;
+		$default_strip_special        = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'cleaner_special_chars', 1 ) : true;
+		$theme_class                  = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/cleaner/view.php';

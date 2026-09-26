@@ -16,7 +16,7 @@ function oomt_uninstall_site_data() {
 	delete_option( 'oomt_settings' );
 	delete_option( 'oomt_data_version' );
 
-	$patterns = array(
+	$patterns      = array(
 		$wpdb->esc_like( '_transient_oomt_rate_' ) . '%',
 		$wpdb->esc_like( '_transient_timeout_oomt_rate_' ) . '%',
 		$wpdb->esc_like( '_transient_oomt_public_ip_' ) . '%',

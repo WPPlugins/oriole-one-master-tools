@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * DNS lookup module class.
+ */
 class OOMT_DNS_Module extends OOMT_Module_Base {
 
 	/**

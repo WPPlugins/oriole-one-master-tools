@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Admin menu and dashboard UI class.
+ */
 class OOMT_Admin {
 
 	/**
@@ -25,17 +28,17 @@ class OOMT_Admin {
 	 */
 	private function get_tabs(): array {
 		return array(
-			'dashboard' => __( 'Dashboard',      'oriole-one-master-tools' ),
-			'morse'     => __( 'Morse Converter', 'oriole-one-master-tools' ),
-			'subnet'    => __( 'IP Subnet',       'oriole-one-master-tools' ),
-			'cleaner'   => __( 'Text Cleaner',    'oriole-one-master-tools' ),
-			'hash'      => __( 'Hash Generator',  'oriole-one-master-tools' ),
-			'dns'       => __( 'DNS Lookup',      'oriole-one-master-tools' ),
+			'dashboard'    => __( 'Dashboard', 'oriole-one-master-tools' ),
+			'morse'        => __( 'Morse Converter', 'oriole-one-master-tools' ),
+			'subnet'       => __( 'IP Subnet', 'oriole-one-master-tools' ),
+			'cleaner'      => __( 'Text Cleaner', 'oriole-one-master-tools' ),
+			'hash'         => __( 'Hash Generator', 'oriole-one-master-tools' ),
+			'dns'          => __( 'DNS Lookup', 'oriole-one-master-tools' ),
 			'text_compare' => __( 'Text Compare', 'oriole-one-master-tools' ),
-			'password'  => __( 'Password Generator', 'oriole-one-master-tools' ),
-			'public_ip' => __( 'What Is My Public IP', 'oriole-one-master-tools' ),
-			'ip_lookup' => __( 'IP Lookup', 'oriole-one-master-tools' ),
-			'settings'  => __( 'Settings',        'oriole-one-master-tools' ),
+			'password'     => __( 'Password Generator', 'oriole-one-master-tools' ),
+			'public_ip'    => __( 'What Is My Public IP', 'oriole-one-master-tools' ),
+			'ip_lookup'    => __( 'IP Lookup', 'oriole-one-master-tools' ),
+			'settings'     => __( 'Settings', 'oriole-one-master-tools' ),
 		);
 	}
 
@@ -61,8 +64,8 @@ class OOMT_Admin {
 	 */
 	public function register_menu() {
 		add_menu_page(
-			__( 'Oriole One Master Tools', 'oriole-one-master-tools' ),
-			__( 'Oriole One Master Tools', 'oriole-one-master-tools' ),
+			__( 'OrioleOne Master Tools', 'oriole-one-master-tools' ),
+			__( 'OrioleOne Master Tools', 'oriole-one-master-tools' ),
 			'manage_options',
 			'oomt-dashboard',
 			array( $this, 'render_page' ),
@@ -182,7 +185,7 @@ class OOMT_Admin {
 		}
 		?>
 		<div class="wrap oomt-admin-wrap">
-			<h1><?php esc_html_e( 'Oriole One Master Tools', 'oriole-one-master-tools' ); ?></h1>
+			<h1><?php esc_html_e( 'OrioleOne Master Tools', 'oriole-one-master-tools' ); ?></h1>
 			<p class="oomt-admin-lead"><?php esc_html_e( 'Manage your utility modules, front-end behavior, and performance settings from one place.', 'oriole-one-master-tools' ); ?></p>
 
 			<?php settings_errors( 'oomt_messages' ); ?>
@@ -194,7 +197,15 @@ class OOMT_Admin {
 
 			<nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php echo esc_attr__( 'OOMT admin tabs', 'oriole-one-master-tools' ); ?>">
 				<?php foreach ( $this->get_tabs() as $tab_key => $tab_label ) : ?>
-					<?php $url = add_query_arg( array( 'page' => 'oomt-dashboard', 'tab' => $tab_key ), admin_url( 'admin.php' ) ); ?>
+					<?php
+					$url = add_query_arg(
+						array(
+							'page' => 'oomt-dashboard',
+							'tab'  => $tab_key,
+						),
+						admin_url( 'admin.php' )
+					);
+					?>
 					<a href="<?php echo esc_url( $url ); ?>" class="nav-tab <?php echo esc_attr( $current_tab === $tab_key ? 'nav-tab-active' : '' ); ?>">
 						<?php echo esc_html( $tab_label ); ?>
 					</a>

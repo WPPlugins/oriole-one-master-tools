@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Subnet calculator AJAX handler class.
+ */
 class OOMT_Subnet_Ajax {
 
 	/**
@@ -57,7 +60,7 @@ class OOMT_Subnet_Ajax {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
-		$ip   = isset( $_POST['ip'] ) ? sanitize_text_field( wp_unslash( $_POST['ip'] ) ) : '';
+		$ip = isset( $_POST['ip'] ) ? sanitize_text_field( wp_unslash( $_POST['ip'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
 		$cidr = isset( $_POST['cidr'] ) ? sanitize_text_field( wp_unslash( $_POST['cidr'] ) ) : '';
 
@@ -68,7 +71,7 @@ class OOMT_Subnet_Ajax {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
-		$explain  = isset( $_POST['explain'] ) ? rest_sanitize_boolean( wp_unslash( $_POST['explain'] ) ) : false;
+		$explain = isset( $_POST['explain'] ) ? rest_sanitize_boolean( wp_unslash( $_POST['explain'] ) ) : false;
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
 		$advanced = isset( $_POST['advanced'] ) ? rest_sanitize_boolean( wp_unslash( $_POST['advanced'] ) ) : false;
 		$result   = $this->module->calculate( $validated['ip'], $validated['cidr'], $explain, $advanced );
@@ -97,7 +100,7 @@ class OOMT_Subnet_Ajax {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
 		$network_cidr = isset( $_POST['network_cidr'] ) ? sanitize_text_field( wp_unslash( $_POST['network_cidr'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Input is cast to int, which sanitizes the value.
-		$num_subnets  = isset( $_POST['num_subnets'] ) ? (int) wp_unslash( $_POST['num_subnets'] ) : 0;
+		$num_subnets = isset( $_POST['num_subnets'] ) ? (int) wp_unslash( $_POST['num_subnets'] ) : 0;
 
 		if ( 0 === $num_subnets || $num_subnets < 0 ) {
 			wp_send_json_error( array( 'message' => __( 'Please enter a valid number of subnets.', 'oriole-one-master-tools' ) ), 400 );
