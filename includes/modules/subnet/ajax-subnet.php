@@ -57,7 +57,7 @@ class OOMT_Subnet_Ajax {
 		// Nonce verification is performed in verify_ajax_request().
 		$this->security->verify_ajax_request();
 
-		if ( class_exists( 'OOMT_Admin_Settings' ) && ! OOMT_Admin_Settings::get_setting( 'global_enable_ajax', 1 ) ) {
+		if ( class_exists( 'OOMT_Options' ) && ! OOMT_Options::get_setting( 'global_enable_ajax', 1 ) ) {
 			wp_send_json_error( array( 'message' => __( 'AJAX is disabled for this tool.', 'oriole-one-master-tools' ) ), 503 );
 		}
 
@@ -67,6 +67,11 @@ class OOMT_Subnet_Ajax {
 		$ip = isset( $_POST['ip'] ) ? sanitize_text_field( wp_unslash( $_POST['ip'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_ajax_request().
 		$cidr = isset( $_POST['cidr'] ) ? sanitize_text_field( wp_unslash( $_POST['cidr'] ) ) : '';
+
+		if ( preg_match( '/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/', trim( $ip ), $matches ) ) {
+			$ip   = $matches[1];
+			$cidr = $matches[2];
+		}
 
 		$validated = $this->security->validate_ip_and_cidr( $ip, $cidr );
 
@@ -96,7 +101,7 @@ class OOMT_Subnet_Ajax {
 		// Nonce verification is performed in verify_ajax_request().
 		$this->security->verify_ajax_request();
 
-		if ( class_exists( 'OOMT_Admin_Settings' ) && ! OOMT_Admin_Settings::get_setting( 'global_enable_ajax', 1 ) ) {
+		if ( class_exists( 'OOMT_Options' ) && ! OOMT_Options::get_setting( 'global_enable_ajax', 1 ) ) {
 			wp_send_json_error( array( 'message' => __( 'AJAX is disabled for this tool.', 'oriole-one-master-tools' ) ), 503 );
 		}
 

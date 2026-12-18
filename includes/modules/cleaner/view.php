@@ -24,10 +24,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<label class="oomt-checkbox"><input type="checkbox" name="strip_css" value="1" <?php checked( $default_strip_css ); ?> /><span class="oomt-checkbox-text"><?php esc_html_e( 'Strip CSS', 'oriole-one-master-tools' ); ?></span></label>
 			<label class="oomt-checkbox"><input type="checkbox" name="special_chars" value="1" <?php checked( $default_strip_special ); ?> /><span class="oomt-checkbox-text"><?php esc_html_e( 'Strip special characters', 'oriole-one-master-tools' ); ?></span></label>
 		</div>
+		<label for="<?php echo esc_attr( $instance_id . '-line-breaks' ); ?>"><?php esc_html_e( 'Line breaks', 'oriole-one-master-tools' ); ?></label>
+		<select id="<?php echo esc_attr( $instance_id . '-line-breaks' ); ?>" name="line_breaks" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>">
+			<option value="keep_paragraphs" <?php selected( $default_line_breaks, 'keep_paragraphs' ); ?>><?php esc_html_e( 'Keep paragraph breaks (unwrap single lines)', 'oriole-one-master-tools' ); ?></option>
+			<option value="keep_all" <?php selected( $default_line_breaks, 'keep_all' ); ?>><?php esc_html_e( 'Keep all line breaks', 'oriole-one-master-tools' ); ?></option>
+			<option value="remove" <?php selected( $default_line_breaks, 'remove' ); ?>><?php esc_html_e( 'Remove all line breaks', 'oriole-one-master-tools' ); ?></option>
+		</select>
 		<input type="hidden" name="normalize_whitespace" value="<?php echo esc_attr( $default_normalize_whitespace ? '1' : '0' ); ?>" />
 
 		<div class="oomt-action-row">
 			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Clean Text', 'oriole-one-master-tools' ); ?></button>
+			<button type="button" class="oomt-theme-toggle oomt-reset-btn" data-oomt-reset="1"><?php esc_html_e( 'Clear / Reset', 'oriole-one-master-tools' ); ?></button>
 			<span class="oomt-spinner" hidden aria-hidden="true"></span>
 			<div id="<?php echo esc_attr( $instance_id . '-message' ); ?>" class="oomt-message" aria-live="polite" aria-atomic="true" role="status"></div>
 		</div>

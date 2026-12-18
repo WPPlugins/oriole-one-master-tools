@@ -13,6 +13,10 @@
 			button.dataset.originalText = button.textContent;
 		}
 
+		if ( button._oomtCopyTimer ) {
+			window.clearTimeout( button._oomtCopyTimer );
+		}
+
 		try {
 			if ( window.navigator.clipboard && window.isSecureContext ) {
 				await window.navigator.clipboard.writeText( text );
@@ -21,6 +25,8 @@
 				temp.value = text;
 				temp.setAttribute( 'readonly', 'readonly' );
 				temp.style.position = 'fixed';
+				temp.style.top = '0';
+				temp.style.left = '0';
 				temp.style.opacity = '0';
 				document.body.appendChild( temp );
 				temp.select();
@@ -36,9 +42,10 @@
 			button.textContent = config.copyFailedText || 'Copy failed';
 		}
 
-		window.setTimeout( function () {
+		button._oomtCopyTimer = window.setTimeout( function () {
 			button.textContent =
 				button.dataset.originalText || config.copyText || 'Copy';
+			button._oomtCopyTimer = null;
 		}, 1200 );
 	}
 

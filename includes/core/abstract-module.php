@@ -79,8 +79,8 @@ abstract class OOMT_Module_Base {
 	 * @return bool
 	 */
 	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' )
-			|| (bool) OOMT_Admin_Settings::get_setting( $this->get_module_key() . '_enabled', 1 );
+		return ! class_exists( 'OOMT_Options' )
+			|| (bool) OOMT_Options::get_setting( $this->get_module_key() . '_enabled', 1 );
 	}
 
 	/**

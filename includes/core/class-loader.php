@@ -34,6 +34,7 @@ class OOMT_Loader {
 	 * @var array<string, string>
 	 */
 	private static $class_map = array(
+		'OOMT_Options'                   => 'includes/core/class-options.php',
 		'OOMT_Module_Base'               => 'includes/core/abstract-module.php',
 		'OOMT_Assets'                    => 'includes/core/class-assets.php',
 		'OOMT_Ajax'                      => 'includes/core/class-ajax.php',
@@ -180,6 +181,7 @@ class OOMT_Loader {
 		}
 
 		add_action( 'init', array( $this, 'register_shortcodes' ) );
+		add_action( 'add_option_oomt_settings', array( __CLASS__, 'invalidate_settings_cache' ) );
 		add_action( 'update_option_oomt_settings', array( __CLASS__, 'invalidate_settings_cache' ) );
 		add_action( 'delete_option_oomt_settings', array( __CLASS__, 'invalidate_settings_cache' ) );
 	}
@@ -204,6 +206,10 @@ class OOMT_Loader {
 	 * @return void
 	 */
 	public static function invalidate_settings_cache() {
+		if ( class_exists( 'OOMT_Options', false ) ) {
+			OOMT_Options::clear_cache();
+		}
+
 		if ( class_exists( 'OOMT_Admin_Settings', false ) ) {
 			OOMT_Admin_Settings::clear_cache();
 		}
@@ -375,7 +381,8 @@ class OOMT_Loader {
 		}
 
 		$this->assets->enqueue_assets();
-		$theme_class       = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$is_dark           = (bool) OOMT_Options::get_setting( 'global_dark_mode', 0 );
+		$theme_class       = $is_dark ? ' oomt-theme-dark' : '';
 		$tools_instance_id = wp_unique_id( 'oomt-tools-' );
 
 		$tab_meta = array(
@@ -405,8 +412,8 @@ class OOMT_Loader {
 						<span class="screen-reader-text"><?php esc_html_e( 'Search tools', 'oriole-one-master-tools' ); ?></span>
 						<input type="search" class="oomt-tool-search" placeholder="<?php echo esc_attr__( 'Search tools…', 'oriole-one-master-tools' ); ?>" />
 					</label>
-					<button type="button" class="oomt-theme-toggle" data-tooltip="<?php echo esc_attr__( 'Toggle light and dark appearance', 'oriole-one-master-tools' ); ?>" aria-pressed="<?php echo false !== strpos( $theme_class, 'oomt-theme-dark' ) ? 'true' : 'false'; ?>">
-						<?php esc_html_e( 'Dark mode', 'oriole-one-master-tools' ); ?>
+					<button type="button" class="oomt-theme-toggle" data-oomt-theme-toggle="1" data-tooltip="<?php echo esc_attr__( 'Toggle light and dark appearance', 'oriole-one-master-tools' ); ?>" aria-pressed="<?php echo $is_dark ? 'true' : 'false'; ?>">
+						<?php echo esc_html( $is_dark ? __( 'Light mode', 'oriole-one-master-tools' ) : __( 'Dark mode', 'oriole-one-master-tools' ) ); ?>
 					</button>
 				</div>
 			</div>

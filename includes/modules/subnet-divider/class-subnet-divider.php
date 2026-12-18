@@ -31,9 +31,8 @@ class OOMT_Subnet_Divider_Module extends OOMT_Module_Base {
 	 * @param OOMT_Security      $security      Security helper.
 	 * @param OOMT_Subnet_Module $subnet_module Existing subnet module.
 	 */
-	public function __construct( $assets, $security, $subnet_module ) {
-		$this->assets        = $assets;
-		$this->security      = $security;
+	public function __construct( OOMT_Assets $assets, OOMT_Security $security, $subnet_module ) {
+		parent::__construct( $assets, $security );
 		$this->subnet_module = $subnet_module;
 	}
 
@@ -82,7 +81,7 @@ class OOMT_Subnet_Divider_Module extends OOMT_Module_Base {
 		$this->assets->enqueue_assets();
 		$instance_id = wp_unique_id( 'oomt-subnet-divider-' );
 		$embedded    = (bool) $embedded;
-		$theme_class = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$theme_class = class_exists( 'OOMT_Options' ) && OOMT_Options::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/subnet-divider/view.php';

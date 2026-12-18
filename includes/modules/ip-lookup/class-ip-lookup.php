@@ -55,7 +55,7 @@ class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 		$this->assets->enqueue_assets();
 		$instance_id = wp_unique_id( 'oomt-ip-lookup-' );
 		$embedded    = (bool) $embedded;
-		$theme_class = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$theme_class = class_exists( 'OOMT_Options' ) && OOMT_Options::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/ip-lookup/view.php';
@@ -98,8 +98,23 @@ class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 		}
 
 		$coordinates = '';
+		$map_html    = '';
 		if ( '' !== $details['latitude'] || '' !== $details['longitude'] ) {
 			$coordinates = trim( $details['latitude'] . ', ' . $details['longitude'], ', ' );
+		}
+
+		if (
+			is_numeric( $details['latitude'] )
+			&& is_numeric( $details['longitude'] )
+		) {
+			$lat = (float) $details['latitude'];
+			$lon = (float) $details['longitude'];
+			if ( is_finite( $lat ) && is_finite( $lon ) && $lat >= -90.0 && $lat <= 90.0 && $lon >= -180.0 && $lon <= 180.0 ) {
+				$lat_str  = number_format( $lat, 5, '.', '' );
+				$lon_str  = number_format( $lon, 5, '.', '' );
+				$map_url  = 'https://www.openstreetmap.org/?mlat=' . rawurlencode( $lat_str ) . '&mlon=' . rawurlencode( $lon_str ) . '#map=11/' . rawurlencode( $lat_str ) . '/' . rawurlencode( $lon_str );
+				$map_html = '<div class="oomt-ip-map-link"><a href="' . esc_url( $map_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'View approximate location on OpenStreetMap', 'oriole-one-master-tools' ) . '</a></div>';
+			}
 		}
 
 		if ( '' === $coordinates ) {
@@ -137,95 +152,25 @@ class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 				'timezone'    => $details['timezone'],
 				'coordinates' => $coordinates,
 			),
+			'html'   => '' !== $map_html ? wp_kses_post( $map_html ) : '',
 		);
 
 		return $response;
 	}
 
 	/**
-	 * Query geo/ISP provider chain.
+	 * Query geo/ISP provider chain via the shared security helper.
 	 *
 	 * @param string $ip Public IP address.
 	 * @return array|WP_Error
 	 */
 	private function lookup_ip_details( $ip ) {
-		$timeout   = $this->security->get_ip_http_timeout();
-		$providers = array(
-			'https://ipwho.is/' . rawurlencode( $ip ),
-			'https://ipapi.co/' . rawurlencode( $ip ) . '/json/',
-		);
+		$result = $this->security->fetch_ip_metadata( $ip, true );
 
-		foreach ( $providers as $url ) {
-			$decoded = $this->security->request_provider_json( $url, array( 'ipwho.is', 'ipapi.co' ), $timeout );
-
-			if ( is_wp_error( $decoded ) ) {
-				continue;
-			}
-
-			$normalized = $this->normalize_provider_response( $decoded, $ip );
-
-			if ( is_array( $normalized ) ) {
-				return $normalized;
-			}
+		if ( is_wp_error( $result ) ) {
+			return new WP_Error( 'oomt_ip_lookup_provider_failed', __( 'Unable to fetch IP lookup details right now. Please try again shortly.', 'oriole-one-master-tools' ) );
 		}
 
-		return new WP_Error( 'oomt_ip_lookup_provider_failed', __( 'Unable to fetch IP lookup details right now. Please try again shortly.', 'oriole-one-master-tools' ) );
-	}
-
-	/**
-	 * Normalize known provider payloads.
-	 *
-	 * @param array  $payload Provider payload.
-	 * @param string $fallback_ip Fallback IP.
-	 * @return array|null
-	 */
-	private function normalize_provider_response( $payload, $fallback_ip ) {
-		if ( array_key_exists( 'success', $payload ) ) {
-			if ( ! is_bool( $payload['success'] ) || false === $payload['success'] ) {
-				return null;
-			}
-
-			if ( ( isset( $payload['connection'] ) && ! is_array( $payload['connection'] ) ) || ( isset( $payload['timezone'] ) && ! is_array( $payload['timezone'] ) ) ) {
-				return null;
-			}
-
-			$connection = isset( $payload['connection'] ) ? $payload['connection'] : array();
-			$timezone   = isset( $payload['timezone'] ) ? $payload['timezone'] : array();
-			$values     = array(
-				'ip'        => $this->security->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
-				'country'   => $this->security->bounded_provider_value( isset( $payload['country'] ) ? $payload['country'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'region'    => $this->security->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'city'      => $this->security->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'isp'       => $this->security->bounded_provider_value( isset( $connection['isp'] ) ? $connection['isp'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'asn'       => $this->security->bounded_provider_value( isset( $connection['asn'] ) ? $connection['asn'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'timezone'  => $this->security->bounded_provider_value( isset( $timezone['id'] ) ? $timezone['id'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'latitude'  => $this->security->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
-				'longitude' => $this->security->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
-			);
-
-			return in_array( null, $values, true ) ? null : $values;
-		}
-
-		if ( isset( $payload['error'] ) && $payload['error'] ) {
-			return null;
-		}
-
-		if ( isset( $payload['ip'] ) || isset( $payload['country_name'] ) ) {
-			$values = array(
-				'ip'        => $this->security->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
-				'country'   => $this->security->bounded_provider_value( isset( $payload['country_name'] ) ? $payload['country_name'] : ( isset( $payload['country'] ) ? $payload['country'] : null ), __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'region'    => $this->security->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'city'      => $this->security->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'isp'       => $this->security->bounded_provider_value( isset( $payload['org'] ) ? $payload['org'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'asn'       => $this->security->bounded_provider_value( isset( $payload['asn'] ) ? $payload['asn'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'timezone'  => $this->security->bounded_provider_value( isset( $payload['timezone'] ) ? $payload['timezone'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'latitude'  => $this->security->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
-				'longitude' => $this->security->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
-			);
-
-			return in_array( null, $values, true ) ? null : $values;
-		}
-
-		return null;
+		return $result;
 	}
 }

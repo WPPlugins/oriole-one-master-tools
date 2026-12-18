@@ -55,8 +55,8 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 		$this->assets->enqueue_assets();
 		$instance_id         = wp_unique_id( 'oomt-dns-' );
 		$embedded            = (bool) $embedded;
-		$default_record_type = class_exists( 'OOMT_Admin_Settings' ) ? OOMT_Admin_Settings::get_setting( 'dns_default_type', 'A' ) : 'A';
-		$theme_class         = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$default_record_type = class_exists( 'OOMT_Options' ) ? OOMT_Options::get_setting( 'dns_default_type', 'A' ) : 'A';
+		$theme_class         = class_exists( 'OOMT_Options' ) && OOMT_Options::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/dns/view.php';
@@ -81,6 +81,9 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 			'MX'    => defined( 'DNS_MX' ) ? DNS_MX : 16384,
 			'TXT'   => defined( 'DNS_TXT' ) ? DNS_TXT : 32768,
 			'CNAME' => defined( 'DNS_CNAME' ) ? DNS_CNAME : 16,
+			'NS'    => defined( 'DNS_NS' ) ? DNS_NS : 2,
+			'SOA'   => defined( 'DNS_SOA' ) ? DNS_SOA : 6,
+			'CAA'   => defined( 'DNS_CAA' ) ? DNS_CAA : 8192,
 		);
 
 		if ( ! is_scalar( $record_type ) ) {
@@ -110,7 +113,8 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 			}
 
 			$variant = defined( 'INTL_IDNA_VARIANT_UTS46' ) ? INTL_IDNA_VARIANT_UTS46 : 1;
-			$ascii   = idn_to_ascii( $domain, IDNA_DEFAULT, $variant );
+			$flags   = defined( 'IDNA_DEFAULT' ) ? IDNA_DEFAULT : 0;
+			$ascii   = idn_to_ascii( $domain, $flags, $variant );
 			if ( false === $ascii ) {
 				return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a valid domain name.', 'oriole-one-master-tools' ) );
 			}
@@ -184,9 +188,18 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 		$html  = '<div class="oomt-dns-results"><ul>';
 
 		foreach ( $records as $record ) {
-			$line    = $this->format_record_line( $record_type, $record );
-			$lines[] = $line;
-			$html   .= '<li>' . esc_html( $line ) . '</li>';
+			$line     = $this->format_record_line( $record_type, $record );
+			$ttl_text = isset( $record['ttl'] ) && is_numeric( $record['ttl'] )
+				/* translators: %d: DNS record TTL in seconds. */
+				? sprintf( __( 'TTL %ds', 'oriole-one-master-tools' ), (int) $record['ttl'] )
+				: '';
+
+			$lines[] = '' !== $ttl_text ? $line . ' (' . $ttl_text . ')' : $line;
+			$html   .= '<li><span class="oomt-dns-value">' . esc_html( $line ) . '</span>';
+			if ( '' !== $ttl_text ) {
+				$html .= ' <span class="oomt-dns-ttl">' . esc_html( $ttl_text ) . '</span>';
+			}
+			$html .= '</li>';
 		}
 
 		$html .= '</ul></div>';
@@ -221,6 +234,27 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 				return isset( $record['txt'] ) ? (string) $record['txt'] : __( 'TXT record found', 'oriole-one-master-tools' );
 			case 'CNAME':
 				return isset( $record['target'] ) ? (string) $record['target'] : __( 'Alias record found', 'oriole-one-master-tools' );
+			case 'NS':
+				return isset( $record['target'] ) ? (string) $record['target'] : __( 'Nameserver record found', 'oriole-one-master-tools' );
+			case 'SOA':
+				$mname  = isset( $record['mname'] ) ? (string) $record['mname'] : '';
+				$rname  = isset( $record['rname'] ) ? (string) $record['rname'] : '';
+				$serial = isset( $record['serial'] ) ? (string) $record['serial'] : '';
+				$parts  = array_filter(
+					array(
+						$mname,
+						$rname,
+						/* translators: %s: SOA serial number. */
+						'' !== $serial ? sprintf( __( 'serial %s', 'oriole-one-master-tools' ), $serial ) : '',
+					)
+				);
+				return ! empty( $parts ) ? implode( ' | ', $parts ) : __( 'SOA record found', 'oriole-one-master-tools' );
+			case 'CAA':
+				$flags = isset( $record['flags'] ) ? (string) $record['flags'] : '0';
+				$tag   = isset( $record['tag'] ) ? (string) $record['tag'] : '';
+				$value = isset( $record['value'] ) ? (string) $record['value'] : '';
+				$line  = trim( $flags . ' ' . $tag . ' ' . $value );
+				return '' !== $line ? $line : __( 'CAA record found', 'oriole-one-master-tools' );
 			default:
 				return __( 'Record found', 'oriole-one-master-tools' );
 		}

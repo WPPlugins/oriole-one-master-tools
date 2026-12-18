@@ -158,7 +158,14 @@ class OOMT_Security {
 		for ( $redirects = 0; $redirects <= 2; $redirects++ ) {
 			$parts = wp_parse_url( $url );
 			$host  = is_array( $parts ) && isset( $parts['host'] ) ? strtolower( $parts['host'] ) : '';
-			if ( ! is_array( $parts ) || 'https' !== strtolower( isset( $parts['scheme'] ) ? $parts['scheme'] : '' ) || ! in_array( $host, $allowed_hosts, true ) ) {
+			if (
+				! is_array( $parts )
+				|| 'https' !== strtolower( isset( $parts['scheme'] ) ? $parts['scheme'] : '' )
+				|| ! in_array( $host, $allowed_hosts, true )
+				|| isset( $parts['port'] )
+				|| isset( $parts['user'] )
+				|| isset( $parts['pass'] )
+			) {
 				return new WP_Error( 'oomt_provider_unsafe', __( 'The remote lookup service returned an invalid response.', 'oriole-one-master-tools' ) );
 			}
 
@@ -185,7 +192,7 @@ class OOMT_Security {
 				if ( ! is_string( $location ) || '' === $location || 2 === $redirects ) {
 					return new WP_Error( 'oomt_provider_redirect', __( 'The remote lookup service returned an invalid response.', 'oriole-one-master-tools' ) );
 				}
-				if ( 0 === strpos( $location, '/' ) ) {
+				if ( 0 === strpos( $location, '/' ) && 0 !== strpos( $location, '//' ) ) {
 					$location = 'https://' . $host . $location;
 				}
 				$url = $location;
@@ -354,7 +361,110 @@ class OOMT_Security {
 		}
 
 		$value = (string) $value;
-		return strlen( $value ) <= 4096 ? $value : null;
+		if ( strlen( $value ) > 4096 ) {
+			return null;
+		}
+
+		if ( '' === trim( $value ) ) {
+			return $fallback;
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Query the allowlisted geo/ISP provider chain for a validated public IP.
+	 *
+	 * @param string $ip                       Globally routable IPv4 or IPv6 address.
+	 * @param bool   $unavailable_for_location Whether missing region/city fall back to "Unavailable" instead of empty string.
+	 * @return array|WP_Error
+	 */
+	public function fetch_ip_metadata( $ip, $unavailable_for_location = true ) {
+		$timeout   = $this->get_ip_http_timeout();
+		$providers = array(
+			'https://ipwho.is/' . rawurlencode( $ip ),
+			'https://ipapi.co/' . rawurlencode( $ip ) . '/json/',
+		);
+
+		foreach ( $providers as $url ) {
+			$decoded = $this->request_provider_json( $url, array( 'ipwho.is', 'ipapi.co' ), $timeout );
+
+			if ( is_wp_error( $decoded ) ) {
+				continue;
+			}
+
+			$normalized = $this->normalize_ip_provider_response( $decoded, $ip, $unavailable_for_location );
+
+			if ( is_array( $normalized ) ) {
+				return $normalized;
+			}
+		}
+
+		return new WP_Error( 'oomt_ip_provider_failed', __( 'Unable to fetch IP details right now. Please try again shortly.', 'oriole-one-master-tools' ) );
+	}
+
+	/**
+	 * Normalize known IP provider JSON payloads into a consistent bounded shape.
+	 *
+	 * @param array  $payload                  Decoded provider payload.
+	 * @param string $fallback_ip              Requested IP fallback.
+	 * @param bool   $unavailable_for_location Whether missing region/city fall back to "Unavailable".
+	 * @return array|null
+	 */
+	private function normalize_ip_provider_response( $payload, $fallback_ip, $unavailable_for_location ) {
+		$unavailable       = __( 'Unavailable', 'oriole-one-master-tools' );
+		$location_fallback = $unavailable_for_location ? $unavailable : '';
+
+		if ( array_key_exists( 'success', $payload ) ) {
+			if ( ! is_bool( $payload['success'] ) || false === $payload['success'] ) {
+				return null;
+			}
+
+			if ( ( isset( $payload['connection'] ) && ! is_array( $payload['connection'] ) ) || ( isset( $payload['timezone'] ) && ! is_array( $payload['timezone'] ) ) ) {
+				return null;
+			}
+
+			$connection = isset( $payload['connection'] ) ? $payload['connection'] : array();
+			$timezone   = isset( $payload['timezone'] ) ? $payload['timezone'] : array();
+			$values     = array(
+				'ip'        => $this->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
+				'country'   => $this->bounded_provider_value( isset( $payload['country'] ) ? $payload['country'] : null, $unavailable ),
+				'region'    => $this->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, $location_fallback ),
+				'city'      => $this->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, $location_fallback ),
+				'isp'       => $this->bounded_provider_value( isset( $connection['isp'] ) ? $connection['isp'] : null, $unavailable ),
+				'asn'       => $this->bounded_provider_value( isset( $connection['asn'] ) ? $connection['asn'] : null, $unavailable ),
+				'timezone'  => $this->bounded_provider_value( isset( $timezone['id'] ) ? $timezone['id'] : null, $unavailable ),
+				'latitude'  => $this->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
+				'longitude' => $this->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
+			);
+
+			return in_array( null, $values, true ) ? null : $values;
+		}
+
+		if ( isset( $payload['error'] ) && $payload['error'] ) {
+			return null;
+		}
+
+		if ( isset( $payload['ip'] ) || isset( $payload['country_name'] ) ) {
+			$isp_source = isset( $payload['org'] ) && '' !== trim( (string) $payload['org'] )
+				? $payload['org']
+				: ( ! $unavailable_for_location && isset( $payload['asn'] ) ? $payload['asn'] : null );
+			$values     = array(
+				'ip'        => $this->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
+				'country'   => $this->bounded_provider_value( isset( $payload['country_name'] ) ? $payload['country_name'] : ( isset( $payload['country'] ) ? $payload['country'] : null ), $unavailable ),
+				'region'    => $this->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, $location_fallback ),
+				'city'      => $this->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, $location_fallback ),
+				'isp'       => $this->bounded_provider_value( $isp_source, $unavailable ),
+				'asn'       => $this->bounded_provider_value( isset( $payload['asn'] ) ? $payload['asn'] : null, $unavailable ),
+				'timezone'  => $this->bounded_provider_value( isset( $payload['timezone'] ) ? $payload['timezone'] : null, $unavailable ),
+				'latitude'  => $this->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
+				'longitude' => $this->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
+			);
+
+			return in_array( null, $values, true ) ? null : $values;
+		}
+
+		return null;
 	}
 
 	/**
@@ -363,7 +473,7 @@ class OOMT_Security {
 	 * @return int
 	 */
 	public function get_ip_http_timeout() {
-		$timeout = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'ip_tools_http_timeout', 8 ) : 8;
+		$timeout = class_exists( 'OOMT_Options' ) ? (int) OOMT_Options::get_setting( 'ip_tools_http_timeout', 8 ) : 8;
 		return max( 3, min( 10, $timeout ) );
 	}
 
@@ -411,10 +521,19 @@ class OOMT_Security {
 
 		$ttl = (int) $window;
 		if ( $count > 0 ) {
-			$timeout = (int) get_option( '_transient_timeout_' . $key, 0 );
-			if ( $timeout > time() ) {
-				$ttl = max( 1, $timeout - time() );
+			if ( wp_using_ext_object_cache() ) {
+				$expires = (int) get_transient( $key . '_exp' );
+				if ( $expires > time() ) {
+					$ttl = max( 1, $expires - time() );
+				}
+			} else {
+				$timeout = (int) get_option( '_transient_timeout_' . $key, 0 );
+				if ( $timeout > time() ) {
+					$ttl = max( 1, $timeout - time() );
+				}
 			}
+		} elseif ( wp_using_ext_object_cache() ) {
+			set_transient( $key . '_exp', time() + $ttl, $ttl );
 		}
 
 		set_transient( $key, $count + 1, $ttl );

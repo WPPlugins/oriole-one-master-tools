@@ -243,7 +243,7 @@ class OOMT_Admin {
 			array(
 				'id'      => 'oomt_overview',
 				'title'   => __( 'Overview', 'oriole-one-master-tools' ),
-				'content' => '<p>' . esc_html__( 'Use these tabs to enable modules, tune defaults, and control performance-related settings.', 'oriole-one-master-tools' ) . '</p>',
+				'content' => '<p>' . esc_html__( 'Use the sidebar sections to enable modules, tune defaults, and control performance-related settings.', 'oriole-one-master-tools' ) . '</p>',
 			)
 		);
 
@@ -255,7 +255,7 @@ class OOMT_Admin {
 			)
 		);
 
-		$screen->set_help_sidebar( '<p><strong>' . esc_html__( 'Need help?', 'oriole-one-master-tools' ) . '</strong></p><p>' . esc_html__( 'Save settings per tab and test them on the front end using the listed shortcodes.', 'oriole-one-master-tools' ) . '</p>' );
+		$screen->set_help_sidebar( '<p><strong>' . esc_html__( 'Need help?', 'oriole-one-master-tools' ) . '</strong></p><p>' . esc_html__( 'Save settings per section and test them on the front end using the listed shortcodes.', 'oriole-one-master-tools' ) . '</p>' );
 	}
 
 	/**

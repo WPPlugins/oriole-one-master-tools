@@ -21,14 +21,54 @@
 	gap: 12px;
 }
 
+.oomt-diff-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.oomt-diff-filter-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.oomt-diff-filter-toggle input[type="checkbox"] {
+	width: 15px;
+	height: 15px;
+	margin: 0;
+	cursor: pointer;
+	accent-color: var(--oomt-accent);
+}
+
 .oomt-diff-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 	gap: 12px;
 }
 
+.oomt-diff-col-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
 .oomt-diff-col h4 {
-	margin: 0 0 8px;
+	margin: 0;
+}
+
+.oomt-diff-copy-btn {
+	padding: 6px 10px;
+	font-size: 12px;
+	border-radius: 8px;
 }
 
 .oomt-diff-lines {
@@ -53,6 +93,13 @@
 
 .oomt-diff-line-no {
 	color: var(--oomt-muted);
+	text-align: right;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.oomt-diff-line-no::before {
+	content: attr(data-line);
 }
 
 .oomt-diff-line-text {
@@ -70,6 +117,28 @@
 
 .oomt-diff-line.is-changed {
 	background: rgba(245, 158, 11, 0.15);
+}
+
+.oomt-diff-line.is-empty {
+	opacity: 0.45;
+}
+
+.oomt-diff-results.is-diff-only .oomt-diff-line.is-same {
+	display: none;
+}
+
+.oomt-diff-mark {
+	padding: 0 2px;
+	border-radius: 4px;
+	color: inherit;
+}
+
+.oomt-diff-mark.is-added {
+	background: rgba(22, 163, 74, 0.28);
+}
+
+.oomt-diff-mark.is-removed {
+	background: rgba(220, 38, 38, 0.24);
 }
 
 .oomt-diff-stats {
@@ -126,6 +195,110 @@
 
 .oomt-password-strength-badge[data-score="4"] {
 	background: rgba(22, 163, 74, 0.2);
+}
+
+.oomt-password-entropy {
+	color: var(--oomt-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.oomt-password-slider-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 10px 0 0;
+}
+
+.oomt-password-range {
+	flex: 1 1 140px;
+	margin: 0;
+	accent-color: var(--oomt-accent);
+	cursor: pointer;
+}
+
+.oomt-password-presets {
+	display: inline-flex;
+	gap: 6px;
+}
+
+.oomt-preset-btn {
+	border: 1px solid var(--oomt-border);
+	border-radius: 8px;
+	padding: 4px 10px;
+	background: rgba(37, 99, 235, 0.08);
+	color: var(--oomt-text);
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.oomt-preset-btn:hover {
+	border-color: var(--oomt-accent);
+}
+
+.oomt-preset-btn:focus-visible {
+	outline: 2px solid var(--oomt-form-border-focus, #2563eb);
+	outline-offset: 2px;
+}
+
+.oomt-field-align-end {
+	display: flex;
+	align-items: flex-end;
+}
+
+.oomt-hash-verify {
+	padding: 10px 14px;
+	border-radius: 12px;
+	margin-bottom: 10px;
+	font-size: 13.5px;
+}
+
+.oomt-hash-verify.is-match {
+	background: rgba(15, 118, 110, 0.12);
+	color: var(--oomt-success);
+}
+
+.oomt-hash-verify.is-mismatch {
+	background: rgba(180, 35, 24, 0.12);
+	color: var(--oomt-danger);
+}
+
+.oomt-copy-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.oomt-copy-list-item {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	border: 1px solid var(--oomt-border);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.72);
+}
+
+.oomt-copy-list-label {
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--oomt-muted);
+	min-width: 52px;
+}
+
+.oomt-copy-list-value {
+	font-family: Consolas, Monaco, monospace;
+	font-size: 13px;
+	word-break: break-all;
+}
+
+.oomt-copy-list-btn {
+	padding: 6px 10px;
+	font-size: 12px;
+	border-radius: 8px;
 }
 
 .oomt-tool-card,
@@ -520,6 +693,21 @@ select
 
 .oomt-grid.two-col {
 	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	margin-bottom: 14px;
+}
+
+.oomt-form > textarea,
+.oomt-form > select,
+.oomt-form > input[type="text"],
+.oomt-form > input[type="number"],
+.oomt-form > input[type="search"] {
+	margin-bottom: 14px;
+}
+
+.oomt-grid input,
+.oomt-grid textarea,
+.oomt-grid select {
+	margin-bottom: 0;
 }
 
 .oomt-dns-form-row {
@@ -581,8 +769,9 @@ select
 	gap: 12px;
 	min-height: 46px;
 	padding: 10px 14px;
-	margin-bottom: 10px;
+	margin-bottom: 12px;
 	border: 1px solid var(--oomt-border);
+	border-radius: 12px;
 	font-size: 15px;
 	font-weight: 600;
 	line-height: 1.5;
@@ -620,6 +809,11 @@ select
 	margin-bottom: 0;
 }
 
+.oomt-field-align-end .oomt-checkbox {
+	width: 100%;
+	margin-bottom: 0;
+}
+
 .oomt-action-row {
 	display: flex;
 	align-items: center;
@@ -654,7 +848,8 @@ select
 	-webkit-overflow-scrolling: touch;
 }
 
-.oomt-result-wrap + .oomt-result-html {
+.oomt-result-wrap + .oomt-result-html,
+.oomt-result-html + .oomt-result-wrap {
 	margin-top: 12px;
 }
 
@@ -713,12 +908,98 @@ select
 }
 
 .oomt-dns-results {
-	margin-top: 12px;
-	padding-top: 4px;
+	margin-top: 4px;
+	padding-top: 2px;
 }
 
 .oomt-dns-results ul {
-	margin: 0 0 0 18px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.oomt-dns-results li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 10px;
+	border: 1px solid var(--oomt-border);
+	border-radius: 10px;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 13px;
+}
+
+.oomt-dns-value {
+	word-break: break-word;
+}
+
+.oomt-dns-ttl {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(37, 99, 235, 0.1);
+	color: var(--oomt-accent);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.oomt-subnet-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.oomt-scope-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: rgba(37, 99, 235, 0.1);
+	color: var(--oomt-accent);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.oomt-scope-badge.is-scope {
+	background: rgba(15, 118, 110, 0.12);
+	color: var(--oomt-success);
+}
+
+.oomt-divide-results-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+
+.oomt-divide-results-header h3 {
+	margin: 0;
+}
+
+.oomt-divide-export-actions {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.oomt-privacy-note {
+	margin: -8px 0 14px;
+	color: var(--oomt-muted);
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.oomt-ip-map-link a {
+	color: var(--oomt-accent);
+	font-weight: 600;
+	text-decoration: underline;
 }
 
 .oomt-message {
@@ -840,22 +1121,6 @@ select
 	line-height: 1.55;
 }
 
-/* Subnet divider separator */
-.oomt-divider {
-	border: 0;
-	border-top: 1px solid var(--oomt-border);
-	margin: 22px 0;
-}
-
-.oomt-divide-header {
-	margin-top: 0;
-}
-
-.oomt-kicker-alt {
-	background: rgba(124, 58, 237, 0.1);
-	color: var(--oomt-accent-strong);
-}
-
 /* Subnet division results table */
 .oomt-divide-output {
 	overflow-x: hidden;
@@ -927,12 +1192,15 @@ select
 	color: var(--oomt-muted);
 }
 
-[data-tooltip] {
+.oomt-tool-card [data-tooltip],
+.oomt-tabs-wrapper [data-tooltip] {
 	position: relative;
 }
 
-[data-tooltip]:hover::after,
-[data-tooltip]:focus-visible::after {
+.oomt-tool-card [data-tooltip]:hover::after,
+.oomt-tool-card [data-tooltip]:focus-visible::after,
+.oomt-tabs-wrapper [data-tooltip]:hover::after,
+.oomt-tabs-wrapper [data-tooltip]:focus-visible::after {
 	content: attr(data-tooltip);
 	position: absolute;
 	left: 50%;
@@ -1007,6 +1275,53 @@ select
 
 .oomt-theme-dark .oomt-binary-grid span {
 	background: rgba(148, 163, 184, 0.12);
+}
+
+.oomt-theme-dark .oomt-diff-line {
+	border-bottom-color: var(--oomt-border);
+}
+
+.oomt-theme-dark .oomt-diff-mark.is-added {
+	background: rgba(34, 197, 94, 0.34);
+}
+
+.oomt-theme-dark .oomt-diff-mark.is-removed {
+	background: rgba(248, 113, 113, 0.32);
+}
+
+.oomt-theme-dark .oomt-copy-list-item {
+	background: rgba(15, 23, 42, 0.88);
+	border-color: var(--oomt-border);
+}
+
+.oomt-theme-dark .oomt-preset-btn {
+	background: rgba(96, 165, 250, 0.14);
+	color: var(--oomt-text);
+}
+
+.oomt-theme-dark .oomt-hash-verify.is-match {
+	background: rgba(45, 212, 191, 0.16);
+	color: #5eead4;
+}
+
+.oomt-theme-dark .oomt-hash-verify.is-mismatch {
+	background: rgba(248, 113, 113, 0.18);
+	color: #fca5a5;
+}
+
+.oomt-theme-dark .oomt-dns-ttl,
+.oomt-theme-dark .oomt-scope-badge {
+	background: rgba(96, 165, 250, 0.16);
+	color: #93c5fd;
+}
+
+.oomt-theme-dark .oomt-scope-badge.is-scope {
+	background: rgba(45, 212, 191, 0.16);
+	color: #5eead4;
+}
+
+.oomt-theme-dark .oomt-ip-map-link a {
+	color: #93c5fd;
 }
 
 .oomt-theme-dark .oomt-checkbox {

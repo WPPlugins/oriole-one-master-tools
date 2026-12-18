@@ -20,13 +20,6 @@ class OOMT_Admin_Settings {
 	const OPTION_KEY = 'oomt_settings';
 
 	/**
-	 * Request-level cache for get_options().
-	 *
-	 * @var array|null
-	 */
-	private static $options_cache = null;
-
-	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -39,37 +32,7 @@ class OOMT_Admin_Settings {
 	 * @return array
 	 */
 	public static function get_defaults() {
-		return array(
-			'morse_enabled'                          => 1,
-			'morse_default_mode'                     => 'text_to_morse',
-			'morse_live_preview'                     => 1,
-			'subnet_enabled'                         => 1,
-			'subnet_show_binary'                     => 1,
-			'subnet_show_advanced'                   => 0,
-			'cleaner_enabled'                        => 1,
-			'cleaner_remove_html'                    => 1,
-			'cleaner_remove_inline_css'              => 1,
-			'cleaner_normalize_whitespace'           => 1,
-			'cleaner_special_chars'                  => 1,
-			'hash_enabled'                           => 1,
-			'hash_default_type'                      => 'sha256',
-			'dns_enabled'                            => 1,
-			'dns_default_type'                       => 'A',
-			'text_compare_enabled'                   => 1,
-			'text_compare_ignore_whitespace_default' => 0,
-			'text_compare_ignore_case_default'       => 0,
-			'password_generator_enabled'             => 1,
-			'password_default_length'                => 16,
-			'password_default_count'                 => 1,
-			'password_exclude_similar_default'       => 0,
-			'public_ip_enabled'                      => 1,
-			'ip_lookup_enabled'                      => 1,
-			'ip_tools_cache_ttl'                     => 600,
-			'ip_tools_http_timeout'                  => 8,
-			'global_dark_mode'                       => 0,
-			'global_enable_ajax'                     => 1,
-			'global_conditional_assets'              => 1,
-		);
+		return OOMT_Options::get_defaults();
 	}
 
 	/**
@@ -78,7 +41,7 @@ class OOMT_Admin_Settings {
 	 * @return void
 	 */
 	public static function clear_cache() {
-		self::$options_cache = null;
+		OOMT_Options::clear_cache();
 	}
 
 	/**
@@ -87,17 +50,7 @@ class OOMT_Admin_Settings {
 	 * @return array
 	 */
 	public static function get_options() {
-		if ( null === self::$options_cache ) {
-			$saved = get_option( self::OPTION_KEY, array() );
-
-			if ( ! is_array( $saved ) ) {
-				$saved = array();
-			}
-
-			self::$options_cache = wp_parse_args( $saved, self::get_defaults() );
-		}
-
-		return self::$options_cache;
+		return OOMT_Options::get_options();
 	}
 
 	/**
@@ -108,13 +61,7 @@ class OOMT_Admin_Settings {
 	 * @return mixed
 	 */
 	public static function get_setting( $key, $default_value = null ) {
-		$options = self::get_options();
-
-		if ( array_key_exists( $key, $options ) ) {
-			return $options[ $key ];
-		}
-
-		return $default_value;
+		return OOMT_Options::get_setting( $key, $default_value );
 	}
 
 	/**
@@ -293,6 +240,24 @@ class OOMT_Admin_Settings {
 			)
 		);
 
+		add_settings_field(
+			'cleaner_line_breaks',
+			__( 'Default line break handling', 'oriole-one-master-tools' ),
+			array( $this, 'render_select_field' ),
+			'oomt-dashboard-cleaner',
+			'oomt_cleaner_section',
+			array(
+				'key'         => 'cleaner_line_breaks',
+				'label_for'   => 'oomt-cleaner_line_breaks',
+				'options'     => array(
+					'keep_paragraphs' => __( 'Keep paragraph breaks (unwrap single lines)', 'oriole-one-master-tools' ),
+					'keep_all'        => __( 'Keep all line breaks', 'oriole-one-master-tools' ),
+					'remove'          => __( 'Remove all line breaks', 'oriole-one-master-tools' ),
+				),
+				'description' => __( 'Choose whether pasted text keeps paragraph breaks, keeps all line breaks, or strips all line breaks by default.', 'oriole-one-master-tools' ),
+			)
+		);
+
 		add_settings_section(
 			'oomt_hash_section',
 			__( 'Hash Generator Options', 'oriole-one-master-tools' ),
@@ -328,6 +293,7 @@ class OOMT_Admin_Settings {
 					'sha1'   => __( 'SHA1', 'oriole-one-master-tools' ),
 					'sha256' => __( 'SHA256', 'oriole-one-master-tools' ),
 					'sha512' => __( 'SHA512', 'oriole-one-master-tools' ),
+					'all'    => __( 'All algorithms', 'oriole-one-master-tools' ),
 				),
 				'description' => __( 'Choose the algorithm shown first in the hash form.', 'oriole-one-master-tools' ),
 			)
@@ -369,6 +335,9 @@ class OOMT_Admin_Settings {
 					'MX'    => __( 'MX', 'oriole-one-master-tools' ),
 					'TXT'   => __( 'TXT', 'oriole-one-master-tools' ),
 					'CNAME' => __( 'CNAME', 'oriole-one-master-tools' ),
+					'NS'    => __( 'NS', 'oriole-one-master-tools' ),
+					'SOA'   => __( 'SOA', 'oriole-one-master-tools' ),
+					'CAA'   => __( 'CAA', 'oriole-one-master-tools' ),
 				),
 				'description' => __( 'Choose the default DNS record type for new lookups.', 'oriole-one-master-tools' ),
 			)
@@ -665,14 +634,19 @@ class OOMT_Admin_Settings {
 			$output['morse_default_mode'] = in_array( $mode, array( 'text_to_morse', 'morse_to_text' ), true ) ? $mode : $output['morse_default_mode'];
 		}
 
+		if ( '' === $page || 'cleaner' === $page ) {
+			$line_breaks                   = isset( $input['cleaner_line_breaks'] ) ? sanitize_key( wp_unslash( $input['cleaner_line_breaks'] ) ) : $output['cleaner_line_breaks'];
+			$output['cleaner_line_breaks'] = in_array( $line_breaks, array( 'keep_paragraphs', 'keep_all', 'remove' ), true ) ? $line_breaks : $output['cleaner_line_breaks'];
+		}
+
 		if ( '' === $page || 'hash' === $page ) {
 			$hash_type                   = isset( $input['hash_default_type'] ) ? sanitize_text_field( wp_unslash( $input['hash_default_type'] ) ) : $output['hash_default_type'];
-			$output['hash_default_type'] = in_array( $hash_type, array( 'md5', 'sha1', 'sha256', 'sha512' ), true ) ? $hash_type : $output['hash_default_type'];
+			$output['hash_default_type'] = in_array( $hash_type, array( 'md5', 'sha1', 'sha256', 'sha512', 'all' ), true ) ? $hash_type : $output['hash_default_type'];
 		}
 
 		if ( '' === $page || 'dns' === $page ) {
 			$dns_type                   = isset( $input['dns_default_type'] ) ? sanitize_text_field( wp_unslash( $input['dns_default_type'] ) ) : $output['dns_default_type'];
-			$output['dns_default_type'] = in_array( $dns_type, array( 'A', 'AAAA', 'MX', 'TXT', 'CNAME' ), true ) ? $dns_type : $output['dns_default_type'];
+			$output['dns_default_type'] = in_array( $dns_type, array( 'A', 'AAAA', 'MX', 'TXT', 'CNAME', 'NS', 'SOA', 'CAA' ), true ) ? $dns_type : $output['dns_default_type'];
 		}
 
 		if ( '' === $page || 'password' === $page ) {
@@ -691,8 +665,8 @@ class OOMT_Admin_Settings {
 			$output['ip_tools_http_timeout'] = in_array( $http_timeout, array( 3, 5, 8, 10 ), true ) ? $http_timeout : (int) $output['ip_tools_http_timeout'];
 		}
 
-		// Invalidate request cache so subsequent reads in the same request see the new values.
-		self::$options_cache = $output;
+		// Update request cache so subsequent reads in the same request see the new values.
+		OOMT_Options::prime_cache( $output );
 
 		add_settings_error(
 			'oomt_messages',

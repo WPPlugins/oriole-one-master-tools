@@ -156,6 +156,10 @@ class OOMT_Assets {
 				'sessionExpiredText' => __( 'Your session has expired. Please reload the page and try again.', 'oriole-one-master-tools' ),
 				'networkErrorText'   => __( 'Unable to reach the server. Please check your connection and try again.', 'oriole-one-master-tools' ),
 				'resultsUpdated'     => __( 'Results updated.', 'oriole-one-master-tools' ),
+				'swappedText'        => __( 'Source and compared text swapped.', 'oriole-one-master-tools' ),
+				'morseSwappedText'   => __( 'Swapped input and flipped conversion direction.', 'oriole-one-master-tools' ),
+				'bitsSuffix'         => __( 'bits', 'oriole-one-master-tools' ),
+				'csvDownloadedText'  => __( 'CSV file downloaded.', 'oriole-one-master-tools' ),
 			)
 		);
 
@@ -168,11 +172,11 @@ class OOMT_Assets {
 	 * @return void
 	 */
 	public function maybe_enqueue_global_assets() {
-		if ( ! class_exists( 'OOMT_Admin_Settings' ) ) {
+		if ( ! class_exists( 'OOMT_Options' ) ) {
 			return;
 		}
 
-		if ( ! OOMT_Admin_Settings::get_setting( 'global_conditional_assets', 1 ) ) {
+		if ( ! OOMT_Options::get_setting( 'global_conditional_assets', 1 ) ) {
 			$this->enqueue_assets();
 			return;
 		}
@@ -238,7 +242,7 @@ class OOMT_Assets {
 		);
 
 		foreach ( $shortcodes as $shortcode => $setting ) {
-			if ( has_shortcode( $content, $shortcode ) && OOMT_Admin_Settings::get_setting( $setting, 1 ) ) {
+			if ( has_shortcode( $content, $shortcode ) && OOMT_Options::get_setting( $setting, 1 ) ) {
 				return true;
 			}
 		}
@@ -248,7 +252,7 @@ class OOMT_Assets {
 		}
 
 		foreach ( array_unique( array_values( $shortcodes ) ) as $setting ) {
-			if ( OOMT_Admin_Settings::get_setting( $setting, 1 ) ) {
+			if ( OOMT_Options::get_setting( $setting, 1 ) ) {
 				return true;
 			}
 		}

@@ -55,9 +55,9 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$this->assets->enqueue_assets();
 		$instance_id         = wp_unique_id( 'oomt-subnet-' );
 		$embedded            = (bool) $embedded;
-		$default_explanation = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'subnet_show_binary', 1 ) : true;
-		$show_advanced       = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'subnet_show_advanced', 0 ) : false;
-		$theme_class         = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$default_explanation = class_exists( 'OOMT_Options' ) ? (bool) OOMT_Options::get_setting( 'subnet_show_binary', 1 ) : true;
+		$show_advanced       = class_exists( 'OOMT_Options' ) ? (bool) OOMT_Options::get_setting( 'subnet_show_advanced', 0 ) : false;
+		$theme_class         = class_exists( 'OOMT_Options' ) && OOMT_Options::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/subnet/view.php';
@@ -93,9 +93,11 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$network_ip   = $this->octets_to_ip( $network_octets );
 		$broadcast_ip = $this->octets_to_ip( $broadcast_octets );
 		$mask_ip      = $this->octets_to_ip( $mask_octets );
-		$total_ips    = $this->total_address_count( $cidr );
-		$usable_hosts = $this->calculate_usable_hosts( $cidr, $total_ips );
-		$range        = $this->calculate_range( $network_octets, $broadcast_octets, $cidr );
+		$total_ips     = $this->total_address_count( $cidr );
+		$usable_hosts  = $this->calculate_usable_hosts( $cidr, $total_ips );
+		$range         = $this->calculate_range( $network_octets, $broadcast_octets, $cidr );
+		$cidr_notation = $network_ip . '/' . $cidr;
+		$ip_scope      = $this->classify_ipv4_scope( $validated['ip'] );
 		/* translators: %d: Total usable host count. */
 		$total_hosts_format = preg_replace( '/%(?:\d+\$)?d/', '%s', __( 'Total Hosts: %d', 'oriole-one-master-tools' ), 1 );
 		$summary_lines      = array(
@@ -110,10 +112,16 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			/* translators: %s: Last usable IPv4 address in the range. */
 			sprintf( __( 'Last Usable IP: %s', 'oriole-one-master-tools' ), $range['end'] ),
 			sprintf( $total_hosts_format, $usable_hosts ),
+			/* translators: %s: IPv4 address scope classification (e.g. Private (RFC 1918) or Public). */
+			sprintf( __( 'Address Scope: %s', 'oriole-one-master-tools' ), $ip_scope ),
 		);
 		$summary            = implode( "\n", $summary_lines );
 
 		$html  = '<div class="oomt-subnet-summary">';
+		$html .= '<div class="oomt-subnet-badges">';
+		$html .= '<span class="oomt-scope-badge">' . esc_html( $cidr_notation ) . '</span>';
+		$html .= '<span class="oomt-scope-badge is-scope">' . esc_html( $ip_scope ) . '</span>';
+		$html .= '</div>';
 		$html .= '<p>' . esc_html__( 'Subnet calculation completed successfully. Copy any field below for quick reuse.', 'oriole-one-master-tools' ) . '</p>';
 		$html .= '</div>';
 
@@ -134,9 +142,48 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 				'first_usable'    => $range['start'],
 				'last_usable'     => $range['end'],
 				'total_hosts'     => (string) $usable_hosts,
+				'cidr_notation'   => $cidr_notation,
+				'ip_scope'        => $ip_scope,
 			),
 			'html'   => wp_kses_post( $html ),
 		);
+	}
+
+	/**
+	 * Classify an IPv4 address scope (Private, Public, Loopback, CGNAT, etc.).
+	 *
+	 * @param string $ip Validated IPv4 address.
+	 * @return string
+	 */
+	private function classify_ipv4_scope( $ip ) {
+		if ( ! method_exists( $this->security, 'ip_matches_cidr' ) ) {
+			return __( 'IPv4', 'oriole-one-master-tools' );
+		}
+
+		$ranges = array(
+			'10.0.0.0/8'      => __( 'Private (RFC 1918)', 'oriole-one-master-tools' ),
+			'172.16.0.0/12'   => __( 'Private (RFC 1918)', 'oriole-one-master-tools' ),
+			'192.168.0.0/16'  => __( 'Private (RFC 1918)', 'oriole-one-master-tools' ),
+			'100.64.0.0/10'   => __( 'Shared / CGNAT (RFC 6598)', 'oriole-one-master-tools' ),
+			'127.0.0.0/8'     => __( 'Loopback', 'oriole-one-master-tools' ),
+			'169.254.0.0/16'  => __( 'Link-Local', 'oriole-one-master-tools' ),
+			'224.0.0.0/4'     => __( 'Multicast', 'oriole-one-master-tools' ),
+			'192.0.2.0/24'    => __( 'Documentation (TEST-NET-1)', 'oriole-one-master-tools' ),
+			'198.51.100.0/24' => __( 'Documentation (TEST-NET-2)', 'oriole-one-master-tools' ),
+			'203.0.113.0/24'  => __( 'Documentation (TEST-NET-3)', 'oriole-one-master-tools' ),
+			'0.0.0.0/8'       => __( 'This Network (Reserved)', 'oriole-one-master-tools' ),
+			'192.0.0.0/24'    => __( 'IETF Protocol Assignments', 'oriole-one-master-tools' ),
+			'198.18.0.0/15'   => __( 'Benchmarking (RFC 2544)', 'oriole-one-master-tools' ),
+			'240.0.0.0/4'     => __( 'Reserved', 'oriole-one-master-tools' ),
+		);
+
+		foreach ( $ranges as $cidr => $label ) {
+			if ( $this->security->ip_matches_cidr( $ip, $cidr ) ) {
+				return $label;
+			}
+		}
+
+		return __( 'Public (Globally Routable)', 'oriole-one-master-tools' );
 	}
 
 	/**
@@ -526,7 +573,12 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$html   .= '<div class="oomt-subnet-divide-results">';
 		/* translators: %1$d: actual number of subnets created, %2$d: new CIDR mask, %3$d: usable hosts per subnet. */
 		$subnet_count_message = sprintf( __( '%1$d subnets created with /%2$d mask. Each subnet supports %3$d usable hosts.', 'oriole-one-master-tools' ), $actual_count, $new_cidr, $usable );
+		$html                .= '<div class="oomt-divide-results-header">';
 		$html                .= '<h3>' . esc_html__( 'Subnet Split Results', 'oriole-one-master-tools' ) . '</h3>';
+		$html                .= '<div class="oomt-divide-export-actions">';
+		$html                .= '<button type="button" class="oomt-copy-btn oomt-diff-copy-btn" data-oomt-csv-copy="1">' . esc_html__( 'Copy CSV', 'oriole-one-master-tools' ) . '</button>';
+		$html                .= '<button type="button" class="oomt-theme-toggle oomt-diff-copy-btn" data-oomt-csv-download="1">' . esc_html__( 'Download CSV', 'oriole-one-master-tools' ) . '</button>';
+		$html                .= '</div></div>';
 		$html                .= '<p>' . esc_html( $subnet_count_message ) . '</p>';
 		$col_index     = __( '#', 'oriole-one-master-tools' );
 		$col_network   = __( 'Network (CIDR)', 'oriole-one-master-tools' );
@@ -580,8 +632,14 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 
 		$html .= '</tbody></table></div></div>';
 
-		$allowed_html               = wp_kses_allowed_html( 'post' );
+		$allowed_html                     = wp_kses_allowed_html( 'post' );
 		$allowed_html['td']['data-label'] = true;
+		$allowed_html['button']           = array(
+			'type'                   => true,
+			'class'                  => true,
+			'data-oomt-csv-copy'     => true,
+			'data-oomt-csv-download' => true,
+		);
 
 		return array(
 			'result'  => implode( "\n", $summary_lines ),

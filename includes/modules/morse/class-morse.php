@@ -67,9 +67,11 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 		'(' => '-.--.',
 		')' => '-.--.-',
 		'&' => '.-...',
-		'=' => '-...-',
-		'+' => '.-.-.',
-		'@' => '.--.-.',
+		'='  => '-...-',
+		'+'  => '.-.-.',
+		'@'  => '.--.-.',
+		'\'' => '.----.',
+		'"'  => '.-..-.',
 	);
 
 	/**
@@ -113,8 +115,8 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 		$this->assets->enqueue_assets();
 		$instance_id  = wp_unique_id( 'oomt-morse-' );
 		$embedded     = (bool) $embedded;
-		$default_mode = class_exists( 'OOMT_Admin_Settings' ) ? OOMT_Admin_Settings::get_setting( 'morse_default_mode', 'text_to_morse' ) : 'text_to_morse';
-		$theme_class  = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$default_mode = class_exists( 'OOMT_Options' ) ? OOMT_Options::get_setting( 'morse_default_mode', 'text_to_morse' ) : 'text_to_morse';
+		$theme_class  = class_exists( 'OOMT_Options' ) && OOMT_Options::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/morse/view.php';
@@ -156,32 +158,40 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 	}
 
 	/**
-	 * Convert plain text to Morse code.
+	 * Convert plain text to Morse code while preserving line breaks.
 	 *
 	 * @param string $text Plain text.
 	 * @return string
 	 */
 	private function text_to_morse( $text ) {
-		$characters = preg_split( '//u', $text, -1, PREG_SPLIT_NO_EMPTY );
-		$output     = array();
+		$text         = str_replace( array( "\r\n", "\r" ), "\n", $text );
+		$lines        = explode( "\n", $text );
+		$output_lines = array();
 
-		if ( false === $characters ) {
-			$characters = $this->split_utf8_characters( $text );
-		}
+		foreach ( $lines as $line ) {
+			$characters = preg_split( '//u', $line, -1, PREG_SPLIT_NO_EMPTY );
+			$output     = array();
 
-		foreach ( $characters as $character ) {
-			$character = 1 === strlen( $character ) ? strtoupper( $character ) : $character;
-
-			if ( ' ' === $character ) {
-				$output[] = '/';
-			} elseif ( isset( $this->morse_map[ $character ] ) ) {
-				$output[] = $this->morse_map[ $character ];
-			} else {
-				$output[] = '?';
+			if ( false === $characters ) {
+				$characters = $this->split_utf8_characters( $line );
 			}
+
+			foreach ( $characters as $character ) {
+				$character = 1 === strlen( $character ) ? strtoupper( $character ) : $character;
+
+				if ( ' ' === $character ) {
+					$output[] = '/';
+				} elseif ( isset( $this->morse_map[ $character ] ) ) {
+					$output[] = $this->morse_map[ $character ];
+				} else {
+					$output[] = '?';
+				}
+			}
+
+			$output_lines[] = trim( implode( ' ', $output ) );
 		}
 
-		return trim( implode( ' ', $output ) );
+		return trim( implode( "\n", $output_lines ) );
 	}
 
 	/**
@@ -240,31 +250,52 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 	}
 
 	/**
-	 * Convert Morse code to plain text.
+	 * Convert Morse code to plain text while normalizing pasted symbol variants and preserving lines.
 	 *
 	 * @param string $text Morse code.
 	 * @return string
 	 */
 	private function morse_to_text( $text ) {
-		$reverse_map = array_flip( $this->morse_map );
-		$words       = preg_split( '/\s*\/\s*/', trim( $text ) );
-		$output      = array();
+		$reverse_map  = array_flip( $this->morse_map );
+		$text         = str_replace( array( "\r\n", "\r" ), "\n", $text );
+		$text         = str_replace( array( '·', '•', '∙' ), '.', $text );
+		$text         = str_replace( array( '_', '—', '–', '−' ), '-', $text );
+		$text         = str_replace( '|', '/', $text );
+		$lines        = explode( "\n", trim( $text ) );
+		$output_lines = array();
 
-		foreach ( $words as $word ) {
-			$letters = preg_split( '/\s+/', trim( $word ) );
-			$current = '';
-
-			foreach ( $letters as $letter ) {
-				if ( '' === $letter ) {
-					continue;
-				}
-
-				$current .= isset( $reverse_map[ $letter ] ) ? $reverse_map[ $letter ] : '?';
+		foreach ( $lines as $line ) {
+			$trimmed = trim( $line );
+			if ( '' === $trimmed ) {
+				$output_lines[] = '';
+				continue;
 			}
 
-			$output[] = $current;
+			$words  = preg_split( '/\s*\/\s*/', $trimmed );
+			$output = array();
+
+			if ( is_array( $words ) ) {
+				foreach ( $words as $word ) {
+					$letters = preg_split( '/\s+/', trim( $word ) );
+					$current = '';
+
+					if ( is_array( $letters ) ) {
+						foreach ( $letters as $letter ) {
+							if ( '' === $letter ) {
+								continue;
+							}
+
+							$current .= isset( $reverse_map[ $letter ] ) ? $reverse_map[ $letter ] : '?';
+						}
+					}
+
+					$output[] = $current;
+				}
+			}
+
+			$output_lines[] = trim( implode( ' ', $output ) );
 		}
 
-		return trim( implode( ' ', $output ) );
+		return trim( implode( "\n", $output_lines ) );
 	}
 }

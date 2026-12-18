@@ -17,10 +17,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<form class="oomt-form oomt-form-scope oomt-password-form" data-tool="password" data-action="oomt_password_generate" novalidate>
 		<?php $this->render_front_nonce_field( $instance_id ); ?>
 
+		<?php $oomt_pw_length = max( 8, min( 128, (int) $default_length ) ); ?>
 		<div class="oomt-grid two-col">
 			<div>
 				<label for="<?php echo esc_attr( $instance_id . '-length' ); ?>"><?php esc_html_e( 'Password length', 'oriole-one-master-tools' ); ?></label>
-				<input id="<?php echo esc_attr( $instance_id . '-length' ); ?>" type="number" name="length" min="8" max="128" value="<?php echo esc_attr( (string) max( 8, min( 128, (int) $default_length ) ) ); ?>" data-password-length-number="1" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />
+				<input id="<?php echo esc_attr( $instance_id . '-length' ); ?>" type="number" name="length" min="8" max="128" value="<?php echo esc_attr( (string) $oomt_pw_length ); ?>" data-password-length-number="1" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />
+				<div class="oomt-password-slider-row">
+					<input type="range" class="oomt-password-range" min="8" max="128" value="<?php echo esc_attr( (string) $oomt_pw_length ); ?>" data-password-length-range="1" aria-label="<?php esc_attr_e( 'Password length slider', 'oriole-one-master-tools' ); ?>" />
+					<div class="oomt-password-presets" role="group" aria-label="<?php esc_attr_e( 'Quick length presets', 'oriole-one-master-tools' ); ?>">
+						<button type="button" class="oomt-preset-btn" data-password-preset="12">12</button>
+						<button type="button" class="oomt-preset-btn" data-password-preset="16">16</button>
+						<button type="button" class="oomt-preset-btn" data-password-preset="24">24</button>
+						<button type="button" class="oomt-preset-btn" data-password-preset="32">32</button>
+					</div>
+				</div>
 			</div>
 			<div>
 				<label for="<?php echo esc_attr( $instance_id . '-count' ); ?>"><?php esc_html_e( 'Generate count', 'oriole-one-master-tools' ); ?></label>
@@ -39,6 +49,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="oomt-password-strength" aria-live="polite">
 			<strong><?php esc_html_e( 'Strength:', 'oriole-one-master-tools' ); ?></strong>
 			<span class="oomt-password-strength-badge" data-output="strength_label"><?php esc_html_e( 'Weak', 'oriole-one-master-tools' ); ?></span>
+			<span class="oomt-password-entropy" data-output="entropy_text"></span>
 		</div>
 
 		<div class="oomt-action-row">
@@ -50,8 +61,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="oomt-result-wrap">
 			<label for="<?php echo esc_attr( $instance_id . '-result' ); ?>"><?php esc_html_e( 'Generated passwords', 'oriole-one-master-tools' ); ?></label>
-			<textarea id="<?php echo esc_attr( $instance_id . '-result' ); ?>" rows="8" class="oomt-result-output" readonly></textarea>
-			<button type="button" class="oomt-copy-btn" data-target=".oomt-result-output"><?php esc_html_e( 'Copy Passwords', 'oriole-one-master-tools' ); ?></button>
+			<textarea id="<?php echo esc_attr( $instance_id . '-result' ); ?>" rows="6" class="oomt-result-output" readonly></textarea>
+			<button type="button" class="oomt-copy-btn" data-target=".oomt-result-output"><?php esc_html_e( 'Copy All Passwords', 'oriole-one-master-tools' ); ?></button>
 		</div>
+
+		<div class="oomt-result-html" aria-live="polite" hidden></div>
 	</form>
 </div>

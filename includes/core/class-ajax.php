@@ -54,7 +54,7 @@ class OOMT_Ajax {
 		// Nonce verification is performed in verify_ajax_request().
 		$this->security->verify_ajax_request();
 
-		if ( class_exists( 'OOMT_Admin_Settings' ) && ! OOMT_Admin_Settings::get_setting( 'global_enable_ajax', 1 ) ) {
+		if ( class_exists( 'OOMT_Options' ) && ! OOMT_Options::get_setting( 'global_enable_ajax', 1 ) ) {
 			$this->send_error( new WP_Error( 'oomt_ajax_disabled', __( 'AJAX requests are currently disabled by the site administrator.', 'oriole-one-master-tools' ) ), 503 );
 		}
 
@@ -124,6 +124,12 @@ class OOMT_Ajax {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in handle_request().
 			'normalize_whitespace' => isset( $_POST['normalize_whitespace'] ) ? rest_sanitize_boolean( wp_unslash( $_POST['normalize_whitespace'] ) ) : false,
 		);
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in handle_request().
+		if ( isset( $_POST['line_breaks'] ) && is_scalar( $_POST['line_breaks'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in handle_request().
+			$options['line_breaks'] = sanitize_key( wp_unslash( $_POST['line_breaks'] ) );
+		}
 
 		$result = $this->modules['cleaner']->clean_text( $text, $options );
 

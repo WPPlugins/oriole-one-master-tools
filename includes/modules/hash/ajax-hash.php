@@ -54,7 +54,7 @@ class OOMT_Hash_Ajax {
 		// Nonce verification is performed in verify_ajax_request().
 		$this->security->verify_ajax_request();
 
-		if ( class_exists( 'OOMT_Admin_Settings' ) && ! OOMT_Admin_Settings::get_setting( 'global_enable_ajax', 1 ) ) {
+		if ( class_exists( 'OOMT_Options' ) && ! OOMT_Options::get_setting( 'global_enable_ajax', 1 ) ) {
 			wp_send_json_error( array( 'message' => __( 'AJAX is disabled for this tool.', 'oriole-one-master-tools' ) ), 503 );
 		}
 
@@ -76,7 +76,14 @@ class OOMT_Hash_Ajax {
 		} else {
 			$hash_type = array();
 		}
-		$result = $this->module->generate_hash( $text, $hash_type );
+		$options = array(
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+			'uppercase'     => isset( $_POST['uppercase'] ) ? rest_sanitize_boolean( wp_unslash( $_POST['uppercase'] ) ) : false,
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+			'expected_hash' => isset( $_POST['expected_hash'] ) && is_string( $_POST['expected_hash'] ) ? sanitize_text_field( wp_unslash( $_POST['expected_hash'] ) ) : '',
+		);
+
+		$result = $this->module->generate_hash( $text, $hash_type, $options );
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );

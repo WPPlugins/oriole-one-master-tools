@@ -4,7 +4,7 @@ Tags: utilities, dns, subnet, morse, hash
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ The plugin is designed for sites that need reliable technical helpers without in
 * Subnet Split Calculator for dividing CIDR ranges into equal subnets
 * Text cleaner for removing HTML, CSS fragments, and noisy characters
 * Hash generator for common text-based hashes such as MD5, SHA1, SHA256, and SHA512
-* Safe public DNS lookup tool for A, AAAA, MX, TXT, and CNAME records
+* Safe public DNS lookup tool for A, AAAA, MX, TXT, CNAME, NS, SOA, and CAA records with TTL details
 * Text compare checker with side-by-side compare, case/whitespace options, and copy-ready output
 * Secure password generator with configurable length, character sets, and batch generation
 * What is My Public IP tool with IPv4/IPv6 visibility and ISP/location details
@@ -132,16 +132,24 @@ No. MD5 and SHA1 remain available as intentional text-hash and compatibility opt
 == Screenshots ==
 
 1. Admin dashboard with module settings and global options.
-2. Morse converter interface with live preview.
+2. Morse converter interface with Swap & Flip and multiline conversion.
 3. Subnet calculator showing summary and detailed output.
 4. DNS lookup tool displaying public record results.
 5. Combined tools view using the all-in-one shortcode.
 
 == Changelog ==
 
+= 2.3.0 =
+* Security: Added a cumulative per-request word-diff budget (`MAX_TOTAL_WORD_LCS_CELLS`) and invalid UTF-8 / null-byte sanitization in Text Compare to prevent CPU amplification on large inputs, and hardened external IP provider redirect checks to reject explicit ports, credentials, and protocol-relative redirect paths.
+* Performance: Extracted a lightweight `OOMT_Options` store so front-end pages and AJAX requests never autoload the 31 KB admin settings class, added `add_option_oomt_settings` cache invalidation, and made rate limiting object-cache-aware (`wp_using_ext_object_cache()`) to eliminate redundant `wp_options` reads on Redis/Memcached hosts.
+* Compatibility & CSS Isolation: Scoped `[data-tooltip]` rules strictly inside `.oomt-tool-card` and `.oomt-tabs-wrapper` to prevent styling leaks into themes and other plugins, fixed `.oomt-grid.two-col` input-to-checkbox vertical spacing across themes that reset input margins, removed dead legacy CSS rules, and consolidated duplicated remote IP lookup/normalization logic with empty-string fallback handling.
+* Accessibility & UI/UX: Added contextual `aria-label` attributes to repeated Copy and Dashboard Configure controls (WCAG 2.4.4 / 4.1.2), scoped `[oomt_tools]` theme-toggle DOM queries, rendered the initial `Light mode` button label server-side when dark mode is active, fixed copy-button double-click timer races and mobile fallback scroll jumps, cleared stale outputs on failed AJAX requests, added `Clear / Reset` to Text Cleaner, added `maxlength="256"` on Hash verification input, fixed dark-mode diff dividers and IP Lookup spacing, and synced Dashboard `[oomt_tools]` status and documentation copy.
+
 = 2.2.0 =
 * Hardened rate limiting to honor `oomt_trusted_proxy_addresses` with fixed-window counters, expanded IPv6 non-public and internal DNS suffix blocks (`.internal`, `.arpa`, `.lan`, `.home`, `.corp`), and added `Cache-Control: no-store` headers on Password Generator and Public IP responses.
-* Fixed Text Cleaner stripping HTML/CSS when options were unchecked, hardened cleaner regular expressions against backtracking and PHP 8.1+ null deprecations, and corrected misleading Hash Generator UI wording.
+* Upgraded all 10 utility modules: Morse Swap & Flip + punctuation/newline/variant parsing; Hash expected-checksum verifier, Uppercase toggle, and All-algorithms mode; Password length slider, quick presets, entropy bits, and per-row Copy; DNS `NS`/`SOA`/`CAA` support with TTLs and URL paste cleanup; IP Subnet CIDR paste auto-split and IPv4 scope classification; Subnet Divider prefix-bit hints and Copy/Download CSV export; Public IP ASN/Timezone fields and IP Lookup per-field Copy + OpenStreetMap link with inline privacy notes.
+* Upgraded Text Compare with bounded LCS line alignment, inline word-level change highlighting, non-copyable line numbers, Show Differences Only filter, Swap button, and clean per-column Copy actions.
+* Fixed Text Cleaner stripping HTML/CSS when options were unchecked, added a 3-mode Line Breaks selector (`Keep paragraph breaks`, `Keep all line breaks`, `Remove all line breaks`) with admin default setting and HTML paragraph preservation, hardened cleaner regular expressions against backtracking and PHP 8.1+ null deprecations, and corrected misleading Hash Generator UI wording.
 * Added WordPress Privacy Policy Guide integration (`wp_add_privacy_policy_content`) and explicit External Services documentation in `readme.txt`.
 * Improved performance with a static class-map autoloader, on-demand module and AJAX loading, deferred front-end script localization, and autoloaded upgrader version tracking.
 * Fixed dark mode contrast in Subnet Divider results and status messages, fixed Password Generator length typing and entropy strength syncing, improved mobile table labels, exposed form labels, added `prefers-reduced-motion` support, and hardened front-end AJAX error and clipboard handling.
@@ -181,3 +189,8 @@ No. MD5 and SHA1 remain available as intentional text-hash and compatibility opt
 
 = 1.0.0 =
 * Initial stable release.
+
+== Upgrade Notice ==
+
+= 2.3.0 =
+Recommended update: adds Text Compare DoS protection, eliminates admin settings autoloading on front-end pages, improves Redis/Memcached rate limiting, isolates tooltip CSS from themes, and adds WCAG accessibility labels across tools and the admin dashboard.

@@ -55,10 +55,10 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 		$this->assets->enqueue_assets();
 		$instance_id             = wp_unique_id( 'oomt-password-' );
 		$embedded                = (bool) $embedded;
-		$default_length          = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'password_default_length', 16 ) : 16;
-		$default_count           = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'password_default_count', 1 ) : 1;
-		$default_exclude_similar = class_exists( 'OOMT_Admin_Settings' ) ? (bool) OOMT_Admin_Settings::get_setting( 'password_exclude_similar_default', 0 ) : false;
-		$theme_class             = class_exists( 'OOMT_Admin_Settings' ) && OOMT_Admin_Settings::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
+		$default_length          = class_exists( 'OOMT_Options' ) ? (int) OOMT_Options::get_setting( 'password_default_length', 16 ) : 16;
+		$default_count           = class_exists( 'OOMT_Options' ) ? (int) OOMT_Options::get_setting( 'password_default_count', 1 ) : 1;
+		$default_exclude_similar = class_exists( 'OOMT_Options' ) ? (bool) OOMT_Options::get_setting( 'password_exclude_similar_default', 0 ) : false;
+		$theme_class             = class_exists( 'OOMT_Options' ) && OOMT_Options::get_setting( 'global_dark_mode', 0 ) ? ' oomt-theme-dark' : '';
 
 		ob_start();
 		include OOMT_PATH . 'includes/modules/password-generator/view.php';
@@ -144,14 +144,44 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 		}
 
 		$strength = $this->calculate_strength( $length, $pool );
+		/* translators: %d: estimated password entropy in bits. */
+		$entropy_text = sprintf( __( '%d bits', 'oriole-one-master-tools' ), $strength['bits'] );
+		$html         = '';
+
+		if ( $count > 1 ) {
+			$html .= '<div class="oomt-copy-list">';
+			foreach ( $passwords as $index => $password ) {
+				$number = $index + 1;
+				/* translators: %d: password row number in the generated list. */
+				$copy_aria = sprintf( __( 'Copy password #%d', 'oriole-one-master-tools' ), $number );
+				$html     .= '<div class="oomt-copy-list-item">';
+				$html     .= '<span class="oomt-copy-list-label">#' . esc_html( (string) $number ) . '</span>';
+				$html     .= '<code class="oomt-copy-list-value">' . esc_html( $password ) . '</code>';
+				$html     .= '<button type="button" class="oomt-copy-btn oomt-copy-list-btn" data-copy-sibling="1" aria-label="' . esc_attr( $copy_aria ) . '">' . esc_html__( 'Copy', 'oriole-one-master-tools' ) . '</button>';
+				$html     .= '</div>';
+			}
+			$html .= '</div>';
+
+			$allowed_html           = wp_kses_allowed_html( 'post' );
+			$allowed_html['button'] = array(
+				'type'              => true,
+				'class'             => true,
+				'data-copy-sibling' => true,
+				'aria-label'        => true,
+			);
+			$html                   = wp_kses( $html, $allowed_html );
+		}
 
 		return array(
 			'result' => implode( "\n", $passwords ),
 			'data'   => array(
 				'strength_label' => $strength['label'],
 				'strength_score' => (string) $strength['score'],
+				'entropy_bits'   => (string) $strength['bits'],
+				'entropy_text'   => $entropy_text,
 				'password_count' => (string) $count,
 			),
+			'html'   => $html,
 		);
 	}
 
@@ -255,6 +285,7 @@ class OOMT_Password_Generator_Module extends OOMT_Module_Base {
 		return array(
 			'score' => $score,
 			'label' => $label,
+			'bits'  => (int) round( $entropy ),
 		);
 	}
 }

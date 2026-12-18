@@ -25,10 +25,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<option value="sha1" <?php selected( $default_hash_type, 'sha1' ); ?>><?php esc_html_e( 'SHA1', 'oriole-one-master-tools' ); ?></option>
 			<option value="sha256" <?php selected( $default_hash_type, 'sha256' ); ?>><?php esc_html_e( 'SHA256', 'oriole-one-master-tools' ); ?></option>
 			<option value="sha512" <?php selected( $default_hash_type, 'sha512' ); ?>><?php esc_html_e( 'SHA512', 'oriole-one-master-tools' ); ?></option>
+			<option value="all" <?php selected( $default_hash_type, 'all' ); ?>><?php esc_html_e( 'All algorithms (MD5, SHA1, SHA256, SHA512)', 'oriole-one-master-tools' ); ?></option>
 		</select>
+
+		<div class="oomt-grid two-col">
+			<div>
+				<label for="<?php echo esc_attr( $instance_id . '-expected' ); ?>"><?php esc_html_e( 'Compare with expected hash (optional)', 'oriole-one-master-tools' ); ?></label>
+				<input id="<?php echo esc_attr( $instance_id . '-expected' ); ?>" type="text" name="expected_hash" maxlength="256" placeholder="<?php echo esc_attr__( 'Paste expected hash to verify match…', 'oriole-one-master-tools' ); ?>" autocomplete="off" spellcheck="false" />
+			</div>
+			<div class="oomt-field-align-end">
+				<label class="oomt-checkbox">
+					<input type="checkbox" name="uppercase" value="1" />
+					<span class="oomt-checkbox-text"><?php esc_html_e( 'Uppercase output', 'oriole-one-master-tools' ); ?></span>
+				</label>
+			</div>
+		</div>
 
 		<div class="oomt-action-row">
 			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Generate Hash', 'oriole-one-master-tools' ); ?></button>
+			<button type="button" class="oomt-theme-toggle oomt-reset-btn" data-oomt-reset="1"><?php esc_html_e( 'Clear / Reset', 'oriole-one-master-tools' ); ?></button>
 			<span class="oomt-spinner" hidden aria-hidden="true"></span>
 			<div id="<?php echo esc_attr( $instance_id . '-message' ); ?>" class="oomt-message" aria-live="polite" aria-atomic="true" role="status"></div>
 		</div>
@@ -38,5 +53,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<textarea id="<?php echo esc_attr( $instance_id . '-result' ); ?>" rows="5" class="oomt-result-output" readonly></textarea>
 			<button type="button" class="oomt-copy-btn" data-target=".oomt-result-output"><?php esc_html_e( 'Copy', 'oriole-one-master-tools' ); ?></button>
 		</div>
+
+		<div class="oomt-result-html" aria-live="polite" hidden></div>
 	</form>
 </div>

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<p><?php echo esc_html__( 'Convert text to Morse code and decode Morse code back into text instantly with this free Morse Code Translator. Useful for learning Morse code, educational activities, radio communication practice, and fun encoding tasks, the tool provides fast and accurate translations directly in your browser.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'Convert text to Morse code and decode Morse code back into text instantly with this free Morse Code Translator. Useful for learning Morse code, educational activities, radio communication practice, and fun encoding tasks, the tool provides fast and accurate translations directly in your browser.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="morse" novalidate>
@@ -35,6 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="oomt-action-row">
 			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Convert', 'oriole-one-master-tools' ); ?></button>
+			<button type="button" class="oomt-theme-toggle oomt-swap-btn" data-oomt-morse-swap="1"><?php esc_html_e( 'Swap & Flip', 'oriole-one-master-tools' ); ?></button>
+			<button type="button" class="oomt-theme-toggle oomt-reset-btn" data-oomt-reset="1"><?php esc_html_e( 'Clear / Reset', 'oriole-one-master-tools' ); ?></button>
 			<span class="oomt-spinner" hidden aria-hidden="true"></span>
 			<div id="<?php echo esc_attr( $instance_id . '-message' ); ?>" class="oomt-message" aria-live="polite" aria-atomic="true" role="status"></div>
 		</div>

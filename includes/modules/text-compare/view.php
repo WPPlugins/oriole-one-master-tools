@@ -41,6 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="oomt-action-row">
 			<button type="submit" class="oomt-btn"><?php esc_html_e( 'Compare Text', 'oriole-one-master-tools' ); ?></button>
+			<button type="button" class="oomt-theme-toggle oomt-swap-btn" data-oomt-swap="1"><?php esc_html_e( 'Swap', 'oriole-one-master-tools' ); ?></button>
 			<button type="button" class="oomt-theme-toggle oomt-reset-btn" data-oomt-reset="1"><?php esc_html_e( 'Clear / Reset', 'oriole-one-master-tools' ); ?></button>
 			<span class="oomt-spinner" hidden aria-hidden="true"></span>
 			<div id="<?php echo esc_attr( $instance_id . '-message' ); ?>" class="oomt-message" aria-live="polite" aria-atomic="true" role="status"></div>
