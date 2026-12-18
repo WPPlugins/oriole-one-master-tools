@@ -31,15 +31,18 @@ class OOMT_DNS_Ajax {
 	/**
 	 * Constructor.
 	 *
-	 * @param OOMT_DNS_Module $module   Module instance.
-	 * @param OOMT_Security   $security Security helper.
+	 * @param OOMT_DNS_Module $module         Module instance.
+	 * @param OOMT_Security   $security       Security helper.
+	 * @param bool            $register_hooks Whether to register WordPress AJAX hooks.
 	 */
-	public function __construct( $module, $security ) {
+	public function __construct( $module, $security, $register_hooks = true ) {
 		$this->module   = $module;
 		$this->security = $security;
 
-		add_action( 'wp_ajax_oomt_dns_lookup', array( $this, 'handle_request' ) );
-		add_action( 'wp_ajax_nopriv_oomt_dns_lookup', array( $this, 'handle_request' ) );
+		if ( $register_hooks ) {
+			add_action( 'wp_ajax_oomt_dns_lookup', array( $this, 'handle_request' ) );
+			add_action( 'wp_ajax_nopriv_oomt_dns_lookup', array( $this, 'handle_request' ) );
+		}
 	}
 
 	/**
@@ -50,11 +53,12 @@ class OOMT_DNS_Ajax {
 	public function handle_request() {
 		// Nonce verification is performed in verify_ajax_request().
 		$this->security->verify_ajax_request();
-		$this->security->check_rate_limit( 'dns', 30, 60 );
 
 		if ( class_exists( 'OOMT_Admin_Settings' ) && ! OOMT_Admin_Settings::get_setting( 'global_enable_ajax', 1 ) ) {
 			wp_send_json_error( array( 'message' => __( 'AJAX is disabled for this tool.', 'oriole-one-master-tools' ) ), 503 );
 		}
+
+		$this->security->check_rate_limit( 'dns', 30, 60 );
 
 		$domain = '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.

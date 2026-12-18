@@ -18,11 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php $this->render_front_nonce_field( $instance_id ); ?>
 		<div class="oomt-grid two-col">
 			<div>
-				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-ip' ); ?>"><?php esc_html_e( 'IPv4 address', 'oriole-one-master-tools' ); ?></label>
+				<label for="<?php echo esc_attr( $instance_id . '-ip' ); ?>"><?php esc_html_e( 'IPv4 address', 'oriole-one-master-tools' ); ?></label>
 				<input id="<?php echo esc_attr( $instance_id . '-ip' ); ?>" type="text" name="ip" placeholder="192.168.1.0" inputmode="decimal" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />
 			</div>
 			<div>
-				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-cidr' ); ?>"><?php esc_html_e( 'CIDR', 'oriole-one-master-tools' ); ?></label>
+				<label for="<?php echo esc_attr( $instance_id . '-cidr' ); ?>"><?php esc_html_e( 'CIDR prefix (0–32)', 'oriole-one-master-tools' ); ?></label>
 				<input id="<?php echo esc_attr( $instance_id . '-cidr' ); ?>" type="number" name="cidr" min="0" max="32" value="24" placeholder="24" inputmode="numeric" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />
 			</div>
 		</div>

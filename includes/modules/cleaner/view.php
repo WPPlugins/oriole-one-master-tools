@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<p><?php esc_html_e( 'Clean and format text instantly with this free Text Cleaner tool. Remove extra spaces, blank lines, duplicate lines, unwanted formatting, and messy pasted content in seconds. Ideal for writers, developers, students, and content creators who need quick and efficient text cleanup before publishing or processing data.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'Clean and format text instantly with this Text Cleaner tool. Strip HTML tags, CSS fragments, non-standard characters, and extra whitespace from pasted content before publishing or processing.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="cleaner" novalidate>

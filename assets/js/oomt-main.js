@@ -3,6 +3,33 @@
 
 	const config = window.OOMTData || {};
 
+	function safeStorageGet( key ) {
+		try {
+			return window.localStorage
+				? window.localStorage.getItem( key )
+				: '';
+		} catch ( error ) {
+			return '';
+		}
+	}
+
+	function safeStorageSet( key, value ) {
+		try {
+			if ( window.localStorage ) {
+				window.localStorage.setItem( key, value );
+			}
+		} catch ( error ) {
+			// Ignore storage failures in private or restricted browsing contexts.
+		}
+	}
+
+	function prefersReducedMotion() {
+		return Boolean(
+			window.matchMedia &&
+				window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
+		);
+	}
+
 	function escapeHtml( value ) {
 		const div = document.createElement( 'div' );
 		div.textContent =
@@ -22,6 +49,10 @@
 	}
 
 	function pulseTargets( form ) {
+		if ( prefersReducedMotion() ) {
+			return;
+		}
+
 		form.querySelectorAll(
 			'.oomt-result-output, .oomt-result-html, [data-output]'
 		).forEach( function ( node ) {
@@ -79,17 +110,31 @@
 			return;
 		}
 
-		Object.keys( data ).forEach( function ( key ) {
-			form.querySelectorAll( '[data-output="' + key + '"]' ).forEach(
-				function ( node ) {
-					if ( 'value' in node ) {
-						node.value = data[ key ];
-					} else {
-						node.textContent = data[ key ];
-					}
-				}
-			);
+		form.querySelectorAll( '[data-output]' ).forEach( function ( node ) {
+			const key = node.getAttribute( 'data-output' );
+			if (
+				! key ||
+				! Object.prototype.hasOwnProperty.call( data, key )
+			) {
+				return;
+			}
+
+			if ( 'value' in node ) {
+				node.value = data[ key ];
+			} else {
+				node.textContent = data[ key ];
+			}
 		} );
+
+		if ( Object.prototype.hasOwnProperty.call( data, 'strength_score' ) ) {
+			const badge = form.querySelector( '.oomt-password-strength-badge' );
+			if ( badge ) {
+				badge.setAttribute(
+					'data-score',
+					String( data.strength_score )
+				);
+			}
+		}
 	}
 
 	// Dynamic result panels stay hidden until real content is available.
@@ -157,62 +202,82 @@
 	}
 
 	function estimatePasswordStrength( form ) {
-		const lengthField = form.querySelector( '[name="length"]' );
-		const length = Number( lengthField ? lengthField.value : 0 );
-		let selected = 0;
 		const badge = form.querySelector( '.oomt-password-strength-badge' );
 
-		if ( ! badge || ! length ) {
+		if ( ! badge ) {
 			return;
 		}
 
-		[
-			'include_uppercase',
-			'include_lowercase',
-			'include_numbers',
-			'include_symbols',
-		].forEach( function ( name ) {
+		const lengthField = form.querySelector( '[name="length"]' );
+		const rawLength = Number( lengthField ? lengthField.value : 0 );
+
+		const excludeSimilarInput = form.querySelector(
+			'[name="exclude_similar"]'
+		);
+		const excludeSimilar = Boolean(
+			excludeSimilarInput && excludeSimilarInput.checked
+		);
+
+		// Match server character pool sizes in OOMT_Password_Generator_Module.
+		const charsetSizes = {
+			include_uppercase: excludeSimilar ? 24 : 26,
+			include_lowercase: excludeSimilar ? 24 : 26,
+			include_numbers: excludeSimilar ? 8 : 10,
+			include_symbols: excludeSimilar ? 25 : 26,
+		};
+
+		let poolSize = 0;
+		Object.keys( charsetSizes ).forEach( function ( name ) {
 			const input = form.querySelector( '[name="' + name + '"]' );
 			if ( input && input.checked ) {
-				selected += 1;
+				poolSize += charsetSizes[ name ];
 			}
 		} );
 
+		const effectiveLength = Number.isFinite( rawLength )
+			? Math.max( 0, Math.min( 128, Math.floor( rawLength ) ) )
+			: 0;
+
 		let score = 1;
 		let label = config.strengthWeak || 'Weak';
-		if ( selected === 0 || length < 8 ) {
-			score = 1;
-			label = config.strengthWeak || 'Weak';
-		} else if ( length >= 40 && selected >= 3 ) {
-			score = 4;
-			label = config.strengthVeryStrong || 'Very Strong';
-		} else if ( length >= 24 && selected >= 3 ) {
-			score = 3;
-			label = config.strengthStrong || 'Strong';
-		} else if ( length >= 12 && selected >= 2 ) {
-			score = 2;
-			label = config.strengthFair || 'Fair';
+
+		if ( poolSize > 1 && effectiveLength >= 8 ) {
+			const entropy =
+				effectiveLength * ( Math.log( poolSize ) / Math.LN2 );
+			if ( entropy >= 80 ) {
+				score = 4;
+				label = config.strengthVeryStrong || 'Very Strong';
+			} else if ( entropy >= 60 ) {
+				score = 3;
+				label = config.strengthStrong || 'Strong';
+			} else if ( entropy >= 40 ) {
+				score = 2;
+				label = config.strengthFair || 'Fair';
+			}
 		}
 
 		badge.textContent = label;
 		badge.setAttribute( 'data-score', String( score ) );
 	}
 
-	function syncPasswordLength( form ) {
+	function syncPasswordLength( form, shouldClamp ) {
 		const number = form.querySelector( '[data-password-length-number]' );
 
 		if ( ! number ) {
 			return;
 		}
 
-		let parsed = Number( number.value );
+		if ( shouldClamp ) {
+			let parsed = Number( number.value );
 
-		if ( Number.isNaN( parsed ) ) {
-			parsed = 16;
+			if ( ! Number.isFinite( parsed ) || number.value.trim() === '' ) {
+				parsed = 16;
+			}
+
+			parsed = Math.max( 8, Math.min( 128, Math.floor( parsed ) ) );
+			number.value = String( parsed );
 		}
 
-		parsed = Math.max( 8, Math.min( 128, parsed ) );
-		number.value = String( parsed );
 		estimatePasswordStrength( form );
 	}
 
@@ -221,8 +286,7 @@
 			return;
 		}
 
-		syncPasswordLength( form );
-		estimatePasswordStrength( form );
+		syncPasswordLength( form, true );
 	}
 
 	function applyTheme( wrapper, darkMode ) {
@@ -239,6 +303,16 @@
 				? config.lightModeText || 'Light mode'
 				: config.darkModeText || 'Dark mode';
 		}
+	}
+
+	function findPanelForTab( wrapper, target ) {
+		const panels = wrapper.querySelectorAll( '.oomt-tab-panel' );
+		for ( let i = 0; i < panels.length; i += 1 ) {
+			if ( panels[ i ].getAttribute( 'data-panel' ) === target ) {
+				return panels[ i ];
+			}
+		}
+		return null;
 	}
 
 	function filterTools( input ) {
@@ -261,14 +335,15 @@
 			.querySelectorAll( '.oomt-tab-btn' )
 			.forEach( function ( button ) {
 				const target = button.getAttribute( 'data-tab' );
-				const panel = wrapper.querySelector(
-					'.oomt-tab-panel[data-panel="' + target + '"]'
-				);
-				const panelText = panel ? panel.textContent : '';
+				const panel = findPanelForTab( wrapper, target );
+				const header = panel
+					? panel.querySelector( '.oomt-tool-header' )
+					: null;
+				const headerText = header ? header.textContent : '';
 				const searchText = (
 					( button.getAttribute( 'data-search' ) || '' ) +
 					' ' +
-					panelText
+					headerText
 				).toLowerCase();
 				const isMatch = ! query || searchText.indexOf( query ) !== -1;
 
@@ -306,6 +381,10 @@
 	}
 
 	async function submitTool( form, silent ) {
+		if ( form.classList.contains( 'oomt-password-form' ) ) {
+			syncPasswordLength( form, true );
+		}
+
 		const data = new FormData( form );
 		const action = form.getAttribute( 'data-action' ) || 'oomt_action';
 		const requestSequence = ( form._oomtRequestSequence || 0 ) + 1;
@@ -324,26 +403,61 @@
 		}
 
 		try {
-			const response = await fetch(
-				config.ajaxUrl || config.ajax_url || '',
-				{
-					method: 'POST',
-					body: data,
-					credentials: 'same-origin',
-				}
-			);
+			let response;
+			try {
+				response = await fetch(
+					config.ajaxUrl || config.ajax_url || '',
+					{
+						method: 'POST',
+						body: data,
+						credentials: 'same-origin',
+					}
+				);
+			} catch ( fetchError ) {
+				throw new Error(
+					config.networkErrorText ||
+						config.errorText ||
+						'Unable to reach the server. Please try again.'
+				);
+			}
 
-			const json = await response.json();
+			const rawBody = await response.text();
+			let json = null;
+
+			try {
+				json = rawBody ? JSON.parse( rawBody ) : null;
+			} catch ( parseError ) {
+				json = null;
+			}
 
 			if ( form._oomtRequestSequence !== requestSequence ) {
 				return;
 			}
 
-			if ( ! response.ok || ! json.success ) {
+			if (
+				response.status === 403 &&
+				( rawBody.trim() === '-1' || ! json || ! json.data )
+			) {
+				throw new Error(
+					config.sessionExpiredText ||
+						config.errorText ||
+						'Your session has expired. Please reload the page and try again.'
+				);
+			}
+
+			if (
+				! response.ok ||
+				! json ||
+				typeof json !== 'object' ||
+				! json.success
+			) {
+				const fallbackError =
+					config.errorText ||
+					'Something went wrong. Please try again.';
 				throw new Error(
 					json && json.data && json.data.message
 						? json.data.message
-						: config.errorText || 'Request failed.'
+						: fallbackError
 				);
 			}
 
@@ -374,7 +488,7 @@
 					typeof htmlBox.scrollIntoView === 'function'
 				) {
 					htmlBox.scrollIntoView( {
-						behavior: 'smooth',
+						behavior: prefersReducedMotion() ? 'auto' : 'smooth',
 						block: 'nearest',
 					} );
 				}
@@ -416,30 +530,48 @@
 		const card =
 			button.closest( '.oomt-tool-card, .oomt-tabs-wrapper' ) || document;
 		const targetSelector = button.getAttribute( 'data-target' );
-		const target = card.querySelector( targetSelector );
+		const target = targetSelector
+			? card.querySelector( targetSelector )
+			: null;
 
 		if ( ! target ) {
 			return;
 		}
 
-		const text = 'value' in target ? target.value : target.textContent;
+		const form = button.closest( '.oomt-form' );
+		const text =
+			'value' in target ? target.value : target.textContent || '';
+
+		if ( ! String( text ).trim() ) {
+			setMessage(
+				form,
+				config.nothingToCopyText || 'Nothing to copy yet.',
+				false
+			);
+			return;
+		}
+
+		if ( ! button.dataset.originalText ) {
+			button.dataset.originalText = button.textContent;
+		}
 
 		try {
 			if ( window.navigator.clipboard && window.isSecureContext ) {
-				await window.navigator.clipboard.writeText( text || '' );
+				await window.navigator.clipboard.writeText( text );
 			} else if ( 'select' in target ) {
 				target.select();
-				document.execCommand( 'copy' );
-			}
-
-			if ( ! button.dataset.originalText ) {
-				button.dataset.originalText = button.textContent;
+				const copied = document.execCommand( 'copy' );
+				if ( ! copied ) {
+					throw new Error( 'copy-failed' );
+				}
+			} else {
+				throw new Error( 'copy-unsupported' );
 			}
 
 			button.classList.add( 'is-success' );
 			button.textContent = config.copyLabel || 'Copied!';
 			setMessage(
-				button.closest( '.oomt-form' ),
+				form,
 				config.copiedMessage || 'Copied to clipboard.',
 				false
 			);
@@ -449,7 +581,13 @@
 					button.dataset.originalText || config.copyText || 'Copy';
 			}, 1200 );
 		} catch ( error ) {
+			button.classList.remove( 'is-success' );
 			button.textContent = config.copyFailedText || 'Copy failed.';
+			setMessage( form, config.copyFailedText || 'Copy failed.', true );
+			window.setTimeout( function () {
+				button.textContent =
+					button.dataset.originalText || config.copyText || 'Copy';
+			}, 1500 );
 		}
 	}
 
@@ -509,16 +647,10 @@
 			.forEach( function ( wrapper, index ) {
 				const toggle = wrapper.querySelector( '.oomt-theme-toggle' );
 				const search = wrapper.querySelector( '.oomt-tool-search' );
-				const storedTheme = window.localStorage
-					? window.localStorage.getItem( 'oomt-theme' )
-					: '';
-				const prefersDark =
-					window.matchMedia &&
-					window.matchMedia( '(prefers-color-scheme: dark)' ).matches;
+				const storedTheme = safeStorageGet( 'oomt-theme' );
 				const shouldUseDark = storedTheme
 					? storedTheme === 'dark'
-					: wrapper.classList.contains( 'oomt-theme-dark' ) ||
-					  prefersDark;
+					: wrapper.classList.contains( 'oomt-theme-dark' );
 
 				wrapper.setAttribute(
 					'data-oomt-wrapper',
@@ -531,12 +663,10 @@
 						const darkMode =
 							! wrapper.classList.contains( 'oomt-theme-dark' );
 						applyTheme( wrapper, darkMode );
-						if ( window.localStorage ) {
-							window.localStorage.setItem(
-								'oomt-theme',
-								darkMode ? 'dark' : 'light'
-							);
-						}
+						safeStorageSet(
+							'oomt-theme',
+							darkMode ? 'dark' : 'light'
+						);
 					} );
 				}
 
@@ -549,7 +679,10 @@
 			.querySelectorAll( '.oomt-copy-btn' )
 			.forEach( function ( button ) {
 				if ( ! button.hasAttribute( 'data-tooltip' ) ) {
-					button.setAttribute( 'data-tooltip', 'Copy result' );
+					button.setAttribute(
+						'data-tooltip',
+						config.copyTooltip || 'Copy result'
+					);
 				}
 			} );
 
@@ -582,13 +715,33 @@
 		}
 
 		if ( event.target.matches( '[data-password-length-number]' ) ) {
-			syncPasswordLength( passwordForm );
+			syncPasswordLength( passwordForm, false );
 			return;
 		}
 
 		if (
 			event.target.matches(
-				'[name="include_uppercase"], [name="include_lowercase"], [name="include_numbers"], [name="include_symbols"]'
+				'[name="include_uppercase"], [name="include_lowercase"], [name="include_numbers"], [name="include_symbols"], [name="exclude_similar"]'
+			)
+		) {
+			estimatePasswordStrength( passwordForm );
+		}
+	} );
+
+	document.addEventListener( 'change', function ( event ) {
+		const passwordForm = event.target.closest( '.oomt-password-form' );
+		if ( ! passwordForm ) {
+			return;
+		}
+
+		if ( event.target.matches( '[data-password-length-number]' ) ) {
+			syncPasswordLength( passwordForm, true );
+			return;
+		}
+
+		if (
+			event.target.matches(
+				'[name="include_uppercase"], [name="include_lowercase"], [name="include_numbers"], [name="include_symbols"], [name="exclude_similar"]'
 			)
 		) {
 			estimatePasswordStrength( passwordForm );

@@ -22,24 +22,94 @@ class OOMT_Admin {
 	private $settings;
 
 	/**
-	 * Get the admin tab registry with translated labels.
+	 * Get grouped admin navigation items with translated labels and module keys.
+	 *
+	 * @return array
+	 */
+	private function get_tab_groups(): array {
+		return array(
+			array(
+				'heading' => __( 'Overview', 'oriole-one-master-tools' ),
+				'items'   => array(
+					'dashboard' => array(
+						'label'       => __( 'Dashboard', 'oriole-one-master-tools' ),
+						'setting_key' => '',
+					),
+				),
+			),
+			array(
+				'heading' => __( 'Network & IP', 'oriole-one-master-tools' ),
+				'items'   => array(
+					'subnet'    => array(
+						'label'       => __( 'IP Subnet', 'oriole-one-master-tools' ),
+						'setting_key' => 'subnet_enabled',
+					),
+					'dns'       => array(
+						'label'       => __( 'DNS Lookup', 'oriole-one-master-tools' ),
+						'setting_key' => 'dns_enabled',
+					),
+					'public_ip' => array(
+						'label'       => __( 'Public IP', 'oriole-one-master-tools' ),
+						'setting_key' => 'public_ip_enabled',
+					),
+					'ip_lookup' => array(
+						'label'       => __( 'IP Lookup', 'oriole-one-master-tools' ),
+						'setting_key' => 'ip_lookup_enabled',
+					),
+				),
+			),
+			array(
+				'heading' => __( 'Text & Security', 'oriole-one-master-tools' ),
+				'items'   => array(
+					'morse'        => array(
+						'label'       => __( 'Morse Converter', 'oriole-one-master-tools' ),
+						'setting_key' => 'morse_enabled',
+					),
+					'cleaner'      => array(
+						'label'       => __( 'Text Cleaner', 'oriole-one-master-tools' ),
+						'setting_key' => 'cleaner_enabled',
+					),
+					'text_compare' => array(
+						'label'       => __( 'Text Compare', 'oriole-one-master-tools' ),
+						'setting_key' => 'text_compare_enabled',
+					),
+					'hash'         => array(
+						'label'       => __( 'Hash Generator', 'oriole-one-master-tools' ),
+						'setting_key' => 'hash_enabled',
+					),
+					'password'     => array(
+						'label'       => __( 'Password Generator', 'oriole-one-master-tools' ),
+						'setting_key' => 'password_generator_enabled',
+					),
+				),
+			),
+			array(
+				'heading' => __( 'General', 'oriole-one-master-tools' ),
+				'items'   => array(
+					'settings' => array(
+						'label'       => __( 'Global Settings', 'oriole-one-master-tools' ),
+						'setting_key' => '',
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Get flat admin tab registry derived from grouped navigation.
 	 *
 	 * @return array
 	 */
 	private function get_tabs(): array {
-		return array(
-			'dashboard'    => __( 'Dashboard', 'oriole-one-master-tools' ),
-			'morse'        => __( 'Morse Converter', 'oriole-one-master-tools' ),
-			'subnet'       => __( 'IP Subnet', 'oriole-one-master-tools' ),
-			'cleaner'      => __( 'Text Cleaner', 'oriole-one-master-tools' ),
-			'hash'         => __( 'Hash Generator', 'oriole-one-master-tools' ),
-			'dns'          => __( 'DNS Lookup', 'oriole-one-master-tools' ),
-			'text_compare' => __( 'Text Compare', 'oriole-one-master-tools' ),
-			'password'     => __( 'Password Generator', 'oriole-one-master-tools' ),
-			'public_ip'    => __( 'What Is My Public IP', 'oriole-one-master-tools' ),
-			'ip_lookup'    => __( 'IP Lookup', 'oriole-one-master-tools' ),
-			'settings'     => __( 'Settings', 'oriole-one-master-tools' ),
-		);
+		$tabs = array();
+
+		foreach ( $this->get_tab_groups() as $group ) {
+			foreach ( $group['items'] as $tab_key => $item ) {
+				$tabs[ $tab_key ] = $item['label'];
+			}
+		}
+
+		return $tabs;
 	}
 
 	/**
@@ -55,6 +125,51 @@ class OOMT_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'load-toplevel_page_oomt-dashboard', array( $this, 'add_help_tabs' ) );
 		add_action( 'admin_post_oomt_reset_settings', array( $this, 'handle_reset_settings' ) );
+		add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
+		add_filter( 'plugin_action_links_' . OOMT_BASENAME, array( $this, 'add_plugin_action_links' ) );
+	}
+
+	/**
+	 * Add a quick Settings link on the WordPress Plugins screen.
+	 *
+	 * @param array $links Existing plugin action links.
+	 * @return array
+	 */
+	public function add_plugin_action_links( $links ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return $links;
+		}
+
+		$settings_url  = add_query_arg(
+			array(
+				'page' => 'oomt-dashboard',
+			),
+			admin_url( 'admin.php' )
+		);
+		$settings_link = '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'oriole-one-master-tools' ) . '</a>';
+
+		array_unshift( $links, $settings_link );
+		return $links;
+	}
+
+	/**
+	 * Register suggested privacy policy guidance in Tools -> Privacy.
+	 *
+	 * @return void
+	 */
+	public function add_privacy_policy_content() {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+
+		$content  = '<p>' . esc_html__( 'OrioleOne Master Tools processes text, subnet, hash, password, and DNS tool inputs only for the active request and does not store submitted inputs or generated outputs.', 'oriole-one-master-tools' ) . '</p>';
+		$content .= '<p>' . esc_html__( 'When a visitor uses the Public IP or IP Lookup tools, the validated public IP address is sent to the external lookup provider ipwho.is (and ipapi.co as a fallback) to retrieve approximate geolocation and network metadata. Lookup responses are not stored by the plugin.', 'oriole-one-master-tools' ) . '</p>';
+		$content .= '<p>' . esc_html__( 'To protect public tool endpoints from abuse, the plugin stores short-lived rate-limit counters in WordPress transients using a keyed one-way HMAC identifier derived from the visitor IP address and site salt rather than the raw IP address.', 'oriole-one-master-tools' ) . '</p>';
+
+		wp_add_privacy_policy_content(
+			__( 'OrioleOne Master Tools', 'oriole-one-master-tools' ),
+			wp_kses_post( $content )
+		);
 	}
 
 	/**
@@ -104,7 +219,10 @@ class OOMT_Admin {
 			'oomt-admin',
 			'OOMTAdminData',
 			array(
-				'resetConfirm' => __( 'Reset all plugin settings to their defaults?', 'oriole-one-master-tools' ),
+				'resetConfirm'   => __( 'Reset all plugin settings to their defaults?', 'oriole-one-master-tools' ),
+				'copyLabel'      => __( 'Copied!', 'oriole-one-master-tools' ),
+				'copyText'       => __( 'Copy', 'oriole-one-master-tools' ),
+				'copyFailedText' => __( 'Copy failed', 'oriole-one-master-tools' ),
 			)
 		);
 	}
@@ -190,30 +308,51 @@ class OOMT_Admin {
 
 			<?php settings_errors( 'oomt_messages' ); ?>
 
-			<?php $reset_notice = filter_input( INPUT_GET, 'oomt_reset', FILTER_SANITIZE_NUMBER_INT ); ?>
-			<?php if ( '1' === (string) $reset_notice ) : ?>
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice flag after verified admin-post reset.
+			$reset_notice = isset( $_GET['oomt_reset'] ) ? sanitize_key( wp_unslash( $_GET['oomt_reset'] ) ) : '';
+			?>
+			<?php if ( '1' === $reset_notice ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings reset to defaults.', 'oriole-one-master-tools' ); ?></p></div>
 			<?php endif; ?>
 
-			<nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php echo esc_attr__( 'OOMT admin tabs', 'oriole-one-master-tools' ); ?>">
-				<?php foreach ( $this->get_tabs() as $tab_key => $tab_label ) : ?>
-					<?php
-					$url = add_query_arg(
-						array(
-							'page' => 'oomt-dashboard',
-							'tab'  => $tab_key,
-						),
-						admin_url( 'admin.php' )
-					);
-					?>
-					<a href="<?php echo esc_url( $url ); ?>" class="nav-tab <?php echo esc_attr( $current_tab === $tab_key ? 'nav-tab-active' : '' ); ?>">
-						<?php echo esc_html( $tab_label ); ?>
-					</a>
-				<?php endforeach; ?>
-			</nav>
+			<div class="oomt-admin-layout">
+				<nav class="oomt-admin-sidebar" aria-label="<?php echo esc_attr__( 'OrioleOne Master Tools navigation', 'oriole-one-master-tools' ); ?>">
+					<?php foreach ( $this->get_tab_groups() as $group ) : ?>
+						<div class="oomt-admin-nav-group">
+							<span class="oomt-admin-nav-heading"><?php echo esc_html( $group['heading'] ); ?></span>
+							<ul class="oomt-admin-nav-list">
+								<?php foreach ( $group['items'] as $tab_key => $item ) : ?>
+									<?php
+									$url        = add_query_arg(
+										array(
+											'page' => 'oomt-dashboard',
+											'tab'  => $tab_key,
+										),
+										admin_url( 'admin.php' )
+									);
+									$is_active  = $current_tab === $tab_key;
+									$has_status = '' !== $item['setting_key'];
+									$is_enabled = $has_status ? (bool) OOMT_Admin_Settings::get_setting( $item['setting_key'], 1 ) : false;
+									?>
+									<li>
+										<a href="<?php echo esc_url( $url ); ?>" class="oomt-admin-nav-link<?php echo $is_active ? ' is-active' : ''; ?>"<?php echo $is_active ? ' aria-current="page"' : ''; ?>>
+											<span class="oomt-admin-nav-label"><?php echo esc_html( $item['label'] ); ?></span>
+											<?php if ( $has_status ) : ?>
+												<span class="oomt-admin-nav-dot <?php echo esc_attr( $is_enabled ? 'is-enabled' : 'is-disabled' ); ?>" aria-hidden="true" title="<?php echo esc_attr( $is_enabled ? __( 'Enabled', 'oriole-one-master-tools' ) : __( 'Disabled', 'oriole-one-master-tools' ) ); ?>"></span>
+												<span class="screen-reader-text"><?php echo esc_html( $is_enabled ? __( '(Enabled)', 'oriole-one-master-tools' ) : __( '(Disabled)', 'oriole-one-master-tools' ) ); ?></span>
+											<?php endif; ?>
+										</a>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						</div>
+					<?php endforeach; ?>
+				</nav>
 
-			<div class="oomt-admin-panel">
-				<?php include $view_file; ?>
+				<div class="oomt-admin-panel">
+					<?php include $view_file; ?>
+				</div>
 			</div>
 		</div>
 		<?php

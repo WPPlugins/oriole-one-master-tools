@@ -20,8 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<textarea id="<?php echo esc_attr( $instance_id . '-text' ); ?>" name="text" rows="6" class="oomt-input-text oomt-morse-source" placeholder="<?php echo esc_attr__( 'Type here...', 'oriole-one-master-tools' ); ?>" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>"></textarea>
 
 		<fieldset class="oomt-morse-mode-group" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>">
-			<legend class="oomt-hidden-label"><?php esc_html_e( 'Conversion direction', 'oriole-one-master-tools' ); ?></legend>
-			<label class="oomt-label"><?php esc_html_e( 'Conversion mode', 'oriole-one-master-tools' ); ?></label>
+			<legend class="oomt-label"><?php esc_html_e( 'Conversion mode', 'oriole-one-master-tools' ); ?></legend>
 			<div class="oomt-option-grid oomt-morse-mode-options">
 				<label class="oomt-checkbox" for="<?php echo esc_attr( $instance_id . '-direction-text-to-morse' ); ?>">
 					<input id="<?php echo esc_attr( $instance_id . '-direction-text-to-morse' ); ?>" type="radio" name="direction" value="text_to_morse" <?php checked( $default_mode, 'text_to_morse' ); ?> />

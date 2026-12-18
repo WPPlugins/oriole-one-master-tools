@@ -36,6 +36,13 @@ class OOMT_Assets {
 	private $enqueued = false;
 
 	/**
+	 * Whether front-end script localization has been attached.
+	 *
+	 * @var bool
+	 */
+	private $localized = false;
+
+	/**
 	 * Get the singleton instance.
 	 *
 	 * @return OOMT_Assets
@@ -94,7 +101,35 @@ class OOMT_Assets {
 				OOMT_VERSION,
 				true
 			);
-			wp_script_add_data( 'oomt-main', 'defer', true );
+			add_filter( 'script_loader_tag', array( $this, 'add_defer_attribute' ), 10, 2 );
+		}
+
+		$this->registered = true;
+	}
+
+	/**
+	 * Add the defer attribute on WordPress 6.0–6.2 where script strategy is unavailable.
+	 *
+	 * @param string $tag    Script HTML tag.
+	 * @param string $handle Registered script handle.
+	 * @return string
+	 */
+	public function add_defer_attribute( $tag, $handle ) {
+		if ( 'oomt-main' !== $handle || false !== strpos( $tag, ' defer' ) ) {
+			return $tag;
+		}
+
+		return str_replace( ' src=', ' defer src=', $tag );
+	}
+
+	/**
+	 * Attach front-end localized script data only when assets are actually enqueued.
+	 *
+	 * @return void
+	 */
+	private function localize_assets() {
+		if ( $this->localized ) {
+			return;
 		}
 
 		wp_localize_script(
@@ -106,8 +141,10 @@ class OOMT_Assets {
 				'nonce'              => wp_create_nonce( 'oomt_nonce' ),
 				'copyLabel'          => __( 'Copied!', 'oriole-one-master-tools' ),
 				'copyText'           => __( 'Copy', 'oriole-one-master-tools' ),
+				'copyTooltip'        => __( 'Copy result', 'oriole-one-master-tools' ),
 				'copiedMessage'      => __( 'Copied to clipboard.', 'oriole-one-master-tools' ),
 				'copyFailedText'     => __( 'Copy failed.', 'oriole-one-master-tools' ),
+				'nothingToCopyText'  => __( 'Nothing to copy yet.', 'oriole-one-master-tools' ),
 				'workingText'        => __( 'Working…', 'oriole-one-master-tools' ),
 				'lightModeText'      => __( 'Light mode', 'oriole-one-master-tools' ),
 				'darkModeText'       => __( 'Dark mode', 'oriole-one-master-tools' ),
@@ -116,11 +153,13 @@ class OOMT_Assets {
 				'strengthStrong'     => __( 'Strong', 'oriole-one-master-tools' ),
 				'strengthVeryStrong' => __( 'Very Strong', 'oriole-one-master-tools' ),
 				'errorText'          => __( 'Something went wrong. Please try again.', 'oriole-one-master-tools' ),
+				'sessionExpiredText' => __( 'Your session has expired. Please reload the page and try again.', 'oriole-one-master-tools' ),
+				'networkErrorText'   => __( 'Unable to reach the server. Please check your connection and try again.', 'oriole-one-master-tools' ),
 				'resultsUpdated'     => __( 'Results updated.', 'oriole-one-master-tools' ),
 			)
 		);
 
-		$this->registered = true;
+		$this->localized = true;
 	}
 
 	/**
@@ -224,6 +263,7 @@ class OOMT_Assets {
 	 */
 	public function enqueue_assets() {
 		$this->register_assets();
+		$this->localize_assets();
 
 		if ( $this->enqueued ) {
 			return;

@@ -42,37 +42,6 @@ class OOMT_Text_Compare_Module extends OOMT_Module_Base {
 	}
 
 	/**
-	 * Register module shortcodes.
-	 *
-	 * @return void
-	 */
-	public function register_shortcodes() {
-		add_shortcode( 'oomt_text_compare', array( $this, 'render_shortcode' ) );
-	}
-
-	/**
-	 * Determine whether the module is enabled.
-	 *
-	 * @return bool
-	 */
-	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' ) || (bool) OOMT_Admin_Settings::get_setting( 'text_compare_enabled', 1 );
-	}
-
-	/**
-	 * Render shortcode output.
-	 *
-	 * @return string
-	 */
-	public function render_shortcode() {
-		if ( ! $this->is_enabled() ) {
-			return '<p>' . esc_html( $this->get_disabled_message() ) . '</p>';
-		}
-
-		return $this->render_panel( false );
-	}
-
-	/**
 	 * Render module panel.
 	 *
 	 * @param bool $embedded Whether shown in combined UI.

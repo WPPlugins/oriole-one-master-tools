@@ -1,11 +1,10 @@
 === OrioleOne Master Tools ===
 Contributors: rashidsharafat
-Donate link:
 Tags: utilities, dns, subnet, morse, hash
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,7 +74,20 @@ The plugin is designed for sites that need reliable technical helpers without in
 
 = Default settings =
 
-By default, the main modules are enabled, AJAX support is turned on, and plugin assets are loaded only when a shortcode is used. Morse preview is enabled, the default hash algorithm is SHA256, and the default DNS record type is A.
+By default, all modules are enabled, AJAX support is turned on, and plugin assets are loaded only when a shortcode is used. The default hash algorithm is SHA256 and the default DNS record type is A.
+
+== External services ==
+
+The **What Is My Public IP** (`[oomt_public_ip]`) and **IP Lookup** (`[oomt_ip_lookup]`) modules connect to external IP geolocation APIs only when a visitor submits one of those two tools. No external requests are made on page load or by any other tool.
+
+* **ipwho.is (primary provider):** When a visitor triggers Public IP or IP Lookup, the plugin sends the validated globally routable IP address via HTTPS to `https://ipwho.is/` to retrieve approximate country, region, city, ISP, ASN, timezone, and coordinate metadata.
+  * Terms of Service: https://ipwhois.io/terms
+  * Privacy Policy: https://ipwhois.io/privacy
+* **ipapi.co (fallback provider):** Used only if `ipwho.is` is unavailable or returns an invalid response, receiving the same validated globally routable IP address via HTTPS at `https://ipapi.co/`.
+  * Terms of Service: https://ipapi.co/terms/
+  * Privacy Policy: https://ipapi.co/privacy/
+
+Private, reserved, loopback, link-local, multicast, documentation, and other non-global addresses are rejected locally before any external request is attempted. Lookup responses are returned only for the active request and are not stored by the plugin.
 
 == Frequently Asked Questions ==
 
@@ -105,13 +117,13 @@ Some domains may not have the selected record type, and some hosting environment
 
 = Does the plugin store my submitted text or lookup results? =
 
-Version 2.1.0 does not persist submitted text, passwords, hash input or output, DNS input or results, generated passwords, visitor IP lookup results, or provider responses. Short-lived rate-limit counters may be stored to protect the public tools. Each counter uses a keyed, one-way identifier derived from the request address and a WordPress site salt; the stored identifier does not contain the raw address.
+OrioleOne Master Tools does not persist submitted text, passwords, hash input or output, DNS input or results, generated passwords, visitor IP lookup results, or provider responses. Short-lived rate-limit counters may be stored to protect the public tools. Each counter uses a keyed, one-way identifier derived from the request address and a WordPress site salt; the stored identifier does not contain the raw address.
 
 = Do the IP tools contact another service? =
 
-Only when a visitor uses Public IP or IP Lookup, the plugin may send the detected or entered globally routable public IP address to the currently fixed providers `ipwho.is` and, as fallback, `ipapi.co`. Full lookup results are returned for that request and are not persisted by version 2.1.0. Private, reserved, loopback, link-local, multicast, documentation, and other non-global addresses are rejected before a provider request.
+Only when a visitor uses Public IP or IP Lookup, the plugin may send the detected or entered globally routable public IP address to the currently fixed providers `ipwho.is` and, as fallback, `ipapi.co`. Full lookup results are returned for that request and are not persisted by the plugin. Private, reserved, loopback, link-local, multicast, documentation, and other non-global addresses are rejected before a provider request.
 
-By default, Public IP uses only the direct connection address and ignores forwarding headers. Reverse-proxy operators may use the `oomt_trusted_proxy_addresses` filter to return an array of exact proxy addresses or CIDR ranges. For a trusted peer, the plugin walks `X-Forwarded-For` from right to left, skips configured trusted hops, and accepts the first untrusted hop only when it is a valid globally routable address. Malformed or private untrusted hops cause detection to fail rather than trusting an address farther left.
+By default, Public IP uses only the direct connection address and ignores forwarding headers. Reverse-proxy operators may use the `oomt_trusted_proxy_addresses` filter to return an array of exact proxy addresses or CIDR ranges. For a trusted peer, the plugin walks `X-Forwarded-For` from right to left, skips configured trusted hops, and accepts the first untrusted hop only when it is a valid globally routable address. Malformed or private untrusted hops cause detection to fail rather than trusting an address farther left. Rate limiting uses the same trusted-proxy resolution when configured.
 
 = Are MD5 and SHA1 suitable for passwords? =
 
@@ -126,6 +138,14 @@ No. MD5 and SHA1 remain available as intentional text-hash and compatibility opt
 5. Combined tools view using the all-in-one shortcode.
 
 == Changelog ==
+
+= 2.2.0 =
+* Hardened rate limiting to honor `oomt_trusted_proxy_addresses` with fixed-window counters, expanded IPv6 non-public and internal DNS suffix blocks (`.internal`, `.arpa`, `.lan`, `.home`, `.corp`), and added `Cache-Control: no-store` headers on Password Generator and Public IP responses.
+* Fixed Text Cleaner stripping HTML/CSS when options were unchecked, hardened cleaner regular expressions against backtracking and PHP 8.1+ null deprecations, and corrected misleading Hash Generator UI wording.
+* Added WordPress Privacy Policy Guide integration (`wp_add_privacy_policy_content`) and explicit External Services documentation in `readme.txt`.
+* Improved performance with a static class-map autoloader, on-demand module and AJAX loading, deferred front-end script localization, and autoloaded upgrader version tracking.
+* Fixed dark mode contrast in Subnet Divider results and status messages, fixed Password Generator length typing and entropy strength syncing, improved mobile table labels, exposed form labels, added `prefers-reduced-motion` support, and hardened front-end AJAX error and clipboard handling.
+* Replaced wrapping horizontal admin tabs with a grouped vertical sidebar navigation displaying live module status indicators, improved admin accessibility (`label_for` associations, toggle focus positioning, `aria-current="page"`), added a Plugins list Settings link and Dashboard shortcode copy actions, retired no-op UI settings while preserving stored option compatibility, and verified compatibility with WordPress 7.2.
 
 = 2.1.1 =
 * Normalized brand naming strictly to single-word "OrioleOne" across entrypoint, documentation, and UI components.

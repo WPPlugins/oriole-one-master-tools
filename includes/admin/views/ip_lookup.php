@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-admin-card">
 	<h2><?php esc_html_e( 'IP Lookup Settings', 'oriole-one-master-tools' ); ?></h2>
-	<p><?php esc_html_e( 'Control IP lookup availability and caching behavior for geo and ISP details.', 'oriole-one-master-tools' ); ?></p>
+	<p><?php esc_html_e( 'Control IP lookup availability and remote request timeout behavior for geo and ISP details.', 'oriole-one-master-tools' ); ?></p>
 
 	<form method="post" action="options.php">
 		<?php settings_fields( 'oomt_settings_group' ); ?>

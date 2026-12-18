@@ -42,37 +42,6 @@ class OOMT_Public_IP_Module extends OOMT_Module_Base {
 	}
 
 	/**
-	 * Register module shortcodes.
-	 *
-	 * @return void
-	 */
-	public function register_shortcodes() {
-		add_shortcode( 'oomt_public_ip', array( $this, 'render_shortcode' ) );
-	}
-
-	/**
-	 * Determine whether the module is enabled.
-	 *
-	 * @return bool
-	 */
-	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' ) || (bool) OOMT_Admin_Settings::get_setting( 'public_ip_enabled', 1 );
-	}
-
-	/**
-	 * Render shortcode output.
-	 *
-	 * @return string
-	 */
-	public function render_shortcode() {
-		if ( ! $this->is_enabled() ) {
-			return '<p>' . esc_html( $this->get_disabled_message() ) . '</p>';
-		}
-
-		return $this->render_panel( false );
-	}
-
-	/**
 	 * Render module panel.
 	 *
 	 * @param bool $embedded Whether shown in combined UI.
@@ -188,61 +157,8 @@ class OOMT_Public_IP_Module extends OOMT_Module_Base {
 	 * @return array
 	 */
 	private function get_request_ip_candidates() {
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The complete value is unslashed, then exact IP-validated before use.
-		$remote = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? trim( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		if ( false === filter_var( $remote, FILTER_VALIDATE_IP ) ) {
-			return array();
-		}
-
-		/**
-		 * Filter exact addresses or CIDRs that are trusted to supply X-Forwarded-For.
-		 *
-		 * @param array $trusted_proxy_addresses Trusted proxy addresses/ranges. Default empty.
-		 */
-		$trusted = apply_filters( 'oomt_trusted_proxy_addresses', array() );
-		$trusted = is_array( $trusted ) ? $trusted : array();
-		if ( ! $this->is_trusted_proxy( $remote, $trusted ) ) {
-			return $this->security->is_public_ip( $remote ) ? array( $remote ) : array();
-		}
-
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The complete header is length/control-character checked and every token must exactly validate as an IP.
-		$header = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && is_string( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) : '';
-		if ( '' === $header || strlen( $header ) > 4096 || preg_match( '/[\x00-\x1F\x7F]/', $header ) ) {
-			return array();
-		}
-
-		$chain   = array_map( 'trim', explode( ',', $header ) );
-		$chain[] = $remote;
-		for ( $index = count( $chain ) - 1; $index >= 0; $index-- ) {
-			$candidate = $chain[ $index ];
-			if ( false === filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
-				return array();
-			}
-			if ( $this->is_trusted_proxy( $candidate, $trusted ) ) {
-				continue;
-			}
-
-			return $this->security->is_public_ip( $candidate ) ? array( $candidate ) : array();
-		}
-
-		return array();
-	}
-
-	/**
-	 * Check one address against the configured trusted-proxy ranges.
-	 *
-	 * @param string $ip      Address.
-	 * @param array  $trusted Exact addresses or CIDRs.
-	 * @return bool
-	 */
-	private function is_trusted_proxy( $ip, $trusted ) {
-		foreach ( $trusted as $range ) {
-			if ( is_string( $range ) && $this->security->ip_matches_cidr( $ip, trim( $range ) ) ) {
-				return true;
-			}
-		}
-
-		return false;
+		$resolved = $this->security->resolve_client_ip( true );
+		return '' !== $resolved ? array( $resolved ) : array();
 	}
 
 	/**
@@ -285,7 +201,7 @@ class OOMT_Public_IP_Module extends OOMT_Module_Base {
 	 * @return array|WP_Error
 	 */
 	private function lookup_ip_details( $ip ) {
-		$timeout   = $this->get_http_timeout();
+		$timeout   = $this->security->get_ip_http_timeout();
 		$providers = array(
 			'https://ipwho.is/' . rawurlencode( $ip ),
 			'https://ipapi.co/' . rawurlencode( $ip ) . '/json/',
@@ -327,11 +243,11 @@ class OOMT_Public_IP_Module extends OOMT_Module_Base {
 
 			$connection = isset( $payload['connection'] ) ? $payload['connection'] : array();
 			$values     = array(
-				'ip'      => $this->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
-				'country' => $this->bounded_provider_value( isset( $payload['country'] ) ? $payload['country'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'region'  => $this->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, '' ),
-				'city'    => $this->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, '' ),
-				'isp'     => $this->bounded_provider_value( isset( $connection['isp'] ) ? $connection['isp'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'ip'      => $this->security->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
+				'country' => $this->security->bounded_provider_value( isset( $payload['country'] ) ? $payload['country'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'region'  => $this->security->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, '' ),
+				'city'    => $this->security->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, '' ),
+				'isp'     => $this->security->bounded_provider_value( isset( $connection['isp'] ) ? $connection['isp'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
 			);
 
 			return in_array( null, $values, true ) ? null : $values;
@@ -343,46 +259,16 @@ class OOMT_Public_IP_Module extends OOMT_Module_Base {
 
 		if ( isset( $payload['ip'] ) || isset( $payload['country_name'] ) ) {
 			$values = array(
-				'ip'      => $this->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
-				'country' => $this->bounded_provider_value( isset( $payload['country_name'] ) ? $payload['country_name'] : ( isset( $payload['country'] ) ? $payload['country'] : null ), __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'region'  => $this->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, '' ),
-				'city'    => $this->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, '' ),
-				'isp'     => $this->bounded_provider_value( isset( $payload['org'] ) ? $payload['org'] : ( isset( $payload['asn'] ) ? $payload['asn'] : null ), __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'ip'      => $this->security->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
+				'country' => $this->security->bounded_provider_value( isset( $payload['country_name'] ) ? $payload['country_name'] : ( isset( $payload['country'] ) ? $payload['country'] : null ), __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'region'  => $this->security->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, '' ),
+				'city'    => $this->security->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, '' ),
+				'isp'     => $this->security->bounded_provider_value( isset( $payload['org'] ) ? $payload['org'] : ( isset( $payload['asn'] ) ? $payload['asn'] : null ), __( 'Unavailable', 'oriole-one-master-tools' ) ),
 			);
 
 			return in_array( null, $values, true ) ? null : $values;
 		}
 
 		return null;
-	}
-
-	/**
-	 * Normalize one provider field without retaining oversized data.
-	 *
-	 * @param mixed  $value   Provider value.
-	 * @param string $fallback Missing-value fallback.
-	 * @return string|null
-	 */
-	private function bounded_provider_value( $value, $fallback ) {
-		if ( null === $value ) {
-			return $fallback;
-		}
-
-		if ( ! is_scalar( $value ) ) {
-			return null;
-		}
-
-		$value = (string) $value;
-		return strlen( $value ) <= 4096 ? $value : null;
-	}
-
-	/**
-	 * Get remote request timeout.
-	 *
-	 * @return int
-	 */
-	private function get_http_timeout() {
-		$timeout = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'ip_tools_http_timeout', 8 ) : 8;
-		return max( 3, min( 10, $timeout ) );
 	}
 }

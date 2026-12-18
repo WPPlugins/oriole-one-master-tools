@@ -15,17 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class OOMT_DNS_Module extends OOMT_Module_Base {
 
 	/**
-	 * Constructor.
-	 *
-	 * @param OOMT_Assets   $assets   Assets manager.
-	 * @param OOMT_Security $security Security helper.
-	 */
-	public function __construct( $assets, $security ) {
-		$this->assets   = $assets;
-		$this->security = $security;
-	}
-
-	/**
 	 * Module settings key prefix.
 	 *
 	 * @return string
@@ -50,37 +39,6 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 	 */
 	protected function get_disabled_message(): string {
 		return __( 'The DNS tool is currently disabled.', 'oriole-one-master-tools' );
-	}
-
-	/**
-	 * Register shortcodes.
-	 *
-	 * @return void
-	 */
-	public function register_shortcodes() {
-		add_shortcode( 'oomt_dns', array( $this, 'render_shortcode' ) );
-	}
-
-	/**
-	 * Determine whether the module is enabled.
-	 *
-	 * @return bool
-	 */
-	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' ) || (bool) OOMT_Admin_Settings::get_setting( 'dns_enabled', 1 );
-	}
-
-	/**
-	 * Render shortcode output.
-	 *
-	 * @return string
-	 */
-	public function render_shortcode() {
-		if ( ! $this->is_enabled() ) {
-			return '<p>' . esc_html( $this->get_disabled_message() ) . '</p>';
-		}
-
-		return $this->render_panel( false );
 	}
 
 	/**
@@ -180,7 +138,20 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a full domain name (e.g. example.com).', 'oriole-one-master-tools' ) );
 		}
 
-		foreach ( array( '.local', '.localhost', '.invalid', '.test', '.onion' ) as $suffix ) {
+		$blocked_suffixes = array(
+			'.local',
+			'.localhost',
+			'.invalid',
+			'.test',
+			'.onion',
+			'.internal',
+			'.arpa',
+			'.lan',
+			'.home',
+			'.corp',
+		);
+
+		foreach ( $blocked_suffixes as $suffix ) {
 			if ( substr( $domain, -strlen( $suffix ) ) === $suffix ) {
 				return new WP_Error( 'oomt_invalid_domain', __( 'Please enter a public DNS domain name.', 'oriole-one-master-tools' ) );
 			}
@@ -241,7 +212,11 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 			case 'MX':
 				$target = isset( $record['target'] ) ? (string) $record['target'] : '';
 				$pri    = isset( $record['pri'] ) ? (string) $record['pri'] : '';
-				return trim( $target . ( '' !== $pri ? ' (priority ' . $pri . ')' : '' ) );
+				if ( '' !== $pri ) {
+					/* translators: %1$s: mail exchange host, %2$s: MX priority number. */
+					return trim( sprintf( __( '%1$s (priority %2$s)', 'oriole-one-master-tools' ), $target, $pri ) );
+				}
+				return trim( $target );
 			case 'TXT':
 				return isset( $record['txt'] ) ? (string) $record['txt'] : __( 'TXT record found', 'oriole-one-master-tools' );
 			case 'CNAME':
@@ -249,23 +224,5 @@ class OOMT_DNS_Module extends OOMT_Module_Base {
 			default:
 				return __( 'Record found', 'oriole-one-master-tools' );
 		}
-	}
-
-	/**
-	 * Return a short explanation for the selected record type.
-	 *
-	 * @param string $record_type DNS type.
-	 * @return string
-	 */
-	private function get_explanation( $record_type ) {
-		$messages = array(
-			'A'     => __( 'A records map a domain to an IPv4 address.', 'oriole-one-master-tools' ),
-			'AAAA'  => __( 'AAAA records map a domain to an IPv6 address.', 'oriole-one-master-tools' ),
-			'MX'    => __( 'MX records identify the mail servers responsible for a domain.', 'oriole-one-master-tools' ),
-			'TXT'   => __( 'TXT records store verification and configuration text for a domain.', 'oriole-one-master-tools' ),
-			'CNAME' => __( 'CNAME records point one name to another canonical hostname.', 'oriole-one-master-tools' ),
-		);
-
-		return isset( $messages[ $record_type ] ) ? $messages[ $record_type ] : __( 'This record helps describe how the domain is configured.', 'oriole-one-master-tools' );
 	}
 }

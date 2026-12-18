@@ -22,7 +22,7 @@ class OOMT_Upgrader {
 
 	/** Run legacy cleanup once, in bounded batches for network installations. */
 	public static function maybe_upgrade() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( wp_doing_ajax() || wp_doing_cron() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
@@ -57,7 +57,7 @@ class OOMT_Upgrader {
 
 		if ( self::DATA_VERSION !== get_option( 'oomt_data_version' ) ) {
 			self::delete_legacy_result_transients();
-			update_option( 'oomt_data_version', self::DATA_VERSION, false );
+			update_option( 'oomt_data_version', self::DATA_VERSION, true );
 		}
 	}
 

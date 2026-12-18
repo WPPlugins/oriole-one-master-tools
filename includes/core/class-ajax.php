@@ -31,15 +31,18 @@ class OOMT_Ajax {
 	/**
 	 * Constructor.
 	 *
-	 * @param array         $modules  Module instances.
-	 * @param OOMT_Security $security Security instance.
+	 * @param array         $modules        Module instances.
+	 * @param OOMT_Security $security       Security instance.
+	 * @param bool          $register_hooks Whether to register WordPress AJAX hooks.
 	 */
-	public function __construct( $modules, $security ) {
+	public function __construct( $modules, $security, $register_hooks = true ) {
 		$this->modules  = $modules;
 		$this->security = $security;
 
-		add_action( 'wp_ajax_oomt_action', array( $this, 'handle_request' ) );
-		add_action( 'wp_ajax_nopriv_oomt_action', array( $this, 'handle_request' ) );
+		if ( $register_hooks ) {
+			add_action( 'wp_ajax_oomt_action', array( $this, 'handle_request' ) );
+			add_action( 'wp_ajax_nopriv_oomt_action', array( $this, 'handle_request' ) );
+		}
 	}
 
 	/**
@@ -52,7 +55,7 @@ class OOMT_Ajax {
 		$this->security->verify_ajax_request();
 
 		if ( class_exists( 'OOMT_Admin_Settings' ) && ! OOMT_Admin_Settings::get_setting( 'global_enable_ajax', 1 ) ) {
-			$this->send_error( new WP_Error( 'oomt_ajax_disabled', __( 'AJAX requests are currently disabled by the site administrator.', 'oriole-one-master-tools' ) ) );
+			$this->send_error( new WP_Error( 'oomt_ajax_disabled', __( 'AJAX requests are currently disabled by the site administrator.', 'oriole-one-master-tools' ) ), 503 );
 		}
 
 		// Sanitize and validate the requested tool parameter.
@@ -134,15 +137,16 @@ class OOMT_Ajax {
 	/**
 	 * Send a standardized JSON error response.
 	 *
-	 * @param WP_Error $error Error object.
+	 * @param WP_Error $error       Error object.
+	 * @param int      $status_code HTTP status code. Default 400.
 	 * @return void
 	 */
-	private function send_error( WP_Error $error ) {
+	private function send_error( WP_Error $error, $status_code = 400 ) {
 		wp_send_json_error(
 			array(
 				'message' => $error->get_error_message(),
 			),
-			400
+			$status_code
 		);
 	}
 }

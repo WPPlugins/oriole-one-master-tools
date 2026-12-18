@@ -19,11 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="oomt-grid two-col">
 			<div>
-				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-left' ); ?>"><?php esc_html_e( 'Source text', 'oriole-one-master-tools' ); ?></label>
+				<label for="<?php echo esc_attr( $instance_id . '-left' ); ?>"><?php esc_html_e( 'Source text', 'oriole-one-master-tools' ); ?></label>
 				<textarea id="<?php echo esc_attr( $instance_id . '-left' ); ?>" name="left_text" rows="8" class="oomt-input-text" placeholder="<?php echo esc_attr__( 'Paste source text...', 'oriole-one-master-tools' ); ?>" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>"></textarea>
 			</div>
 			<div>
-				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-right' ); ?>"><?php esc_html_e( 'Compared text', 'oriole-one-master-tools' ); ?></label>
+				<label for="<?php echo esc_attr( $instance_id . '-right' ); ?>"><?php esc_html_e( 'Compared text', 'oriole-one-master-tools' ); ?></label>
 				<textarea id="<?php echo esc_attr( $instance_id . '-right' ); ?>" name="right_text" rows="8" class="oomt-input-text" placeholder="<?php echo esc_attr__( 'Paste compared text...', 'oriole-one-master-tools' ); ?>" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>"></textarea>
 			</div>
 		</div>

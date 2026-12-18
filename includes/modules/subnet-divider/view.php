@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="oomt-tool-card<?php echo esc_attr( $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
+<div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
 		<p><?php esc_html_e( 'Use the Subnet Split Calculator to divide an IPv4 network into equal subnets and instantly review each network range, usable host range, and broadcast address. It is ideal for VLAN planning, lab exercises, and production network design.', 'oriole-one-master-tools' ); ?></p>
 	</div>
@@ -18,12 +18,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php $this->render_front_nonce_field( $instance_id ); ?>
 		<div class="oomt-grid two-col">
 			<div>
-				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-network-cidr' ); ?>"><?php esc_html_e( 'Network (CIDR notation)', 'oriole-one-master-tools' ); ?></label>
+				<label for="<?php echo esc_attr( $instance_id . '-network-cidr' ); ?>"><?php esc_html_e( 'Network (CIDR notation)', 'oriole-one-master-tools' ); ?></label>
 				<input id="<?php echo esc_attr( $instance_id . '-network-cidr' ); ?>" type="text" name="network_cidr" placeholder="192.168.1.0/24" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />
 			</div>
 			<div>
-				<label class="oomt-hidden-label" for="<?php echo esc_attr( $instance_id . '-num-subnets' ); ?>"><?php esc_html_e( 'Number of subnets', 'oriole-one-master-tools' ); ?></label>
-				<input id="<?php echo esc_attr( $instance_id . '-num-subnets' ); ?>" type="number" name="num_subnets" min="2" max="256" value="4" placeholder="Number of subnets" inputmode="numeric" required aria-required="true" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />
+				<label for="<?php echo esc_attr( $instance_id . '-num-subnets' ); ?>"><?php esc_html_e( 'Number of equal subnets', 'oriole-one-master-tools' ); ?></label>
+				<select id="<?php echo esc_attr( $instance_id . '-num-subnets' ); ?>" name="num_subnets" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>">
+					<option value="2"><?php esc_html_e( '2 subnets', 'oriole-one-master-tools' ); ?></option>
+					<option value="4" selected="selected"><?php esc_html_e( '4 subnets', 'oriole-one-master-tools' ); ?></option>
+					<option value="8"><?php esc_html_e( '8 subnets', 'oriole-one-master-tools' ); ?></option>
+					<option value="16"><?php esc_html_e( '16 subnets', 'oriole-one-master-tools' ); ?></option>
+					<option value="32"><?php esc_html_e( '32 subnets', 'oriole-one-master-tools' ); ?></option>
+					<option value="64"><?php esc_html_e( '64 subnets', 'oriole-one-master-tools' ); ?></option>
+					<option value="128"><?php esc_html_e( '128 subnets', 'oriole-one-master-tools' ); ?></option>
+					<option value="256"><?php esc_html_e( '256 subnets', 'oriole-one-master-tools' ); ?></option>
+				</select>
 			</div>
 		</div>
 

@@ -42,37 +42,6 @@ class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 	}
 
 	/**
-	 * Register module shortcodes.
-	 *
-	 * @return void
-	 */
-	public function register_shortcodes() {
-		add_shortcode( 'oomt_ip_lookup', array( $this, 'render_shortcode' ) );
-	}
-
-	/**
-	 * Determine whether the module is enabled.
-	 *
-	 * @return bool
-	 */
-	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' ) || (bool) OOMT_Admin_Settings::get_setting( 'ip_lookup_enabled', 1 );
-	}
-
-	/**
-	 * Render shortcode output.
-	 *
-	 * @return string
-	 */
-	public function render_shortcode() {
-		if ( ! $this->is_enabled() ) {
-			return '<p>' . esc_html( $this->get_disabled_message() ) . '</p>';
-		}
-
-		return $this->render_panel( false );
-	}
-
-	/**
 	 * Render module panel.
 	 *
 	 * @param bool $embedded Whether shown in combined UI.
@@ -180,7 +149,7 @@ class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 	 * @return array|WP_Error
 	 */
 	private function lookup_ip_details( $ip ) {
-		$timeout   = $this->get_http_timeout();
+		$timeout   = $this->security->get_ip_http_timeout();
 		$providers = array(
 			'https://ipwho.is/' . rawurlencode( $ip ),
 			'https://ipapi.co/' . rawurlencode( $ip ) . '/json/',
@@ -223,15 +192,15 @@ class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 			$connection = isset( $payload['connection'] ) ? $payload['connection'] : array();
 			$timezone   = isset( $payload['timezone'] ) ? $payload['timezone'] : array();
 			$values     = array(
-				'ip'        => $this->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
-				'country'   => $this->bounded_provider_value( isset( $payload['country'] ) ? $payload['country'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'region'    => $this->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'city'      => $this->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'isp'       => $this->bounded_provider_value( isset( $connection['isp'] ) ? $connection['isp'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'asn'       => $this->bounded_provider_value( isset( $connection['asn'] ) ? $connection['asn'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'timezone'  => $this->bounded_provider_value( isset( $timezone['id'] ) ? $timezone['id'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'latitude'  => $this->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
-				'longitude' => $this->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
+				'ip'        => $this->security->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
+				'country'   => $this->security->bounded_provider_value( isset( $payload['country'] ) ? $payload['country'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'region'    => $this->security->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'city'      => $this->security->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'isp'       => $this->security->bounded_provider_value( isset( $connection['isp'] ) ? $connection['isp'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'asn'       => $this->security->bounded_provider_value( isset( $connection['asn'] ) ? $connection['asn'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'timezone'  => $this->security->bounded_provider_value( isset( $timezone['id'] ) ? $timezone['id'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'latitude'  => $this->security->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
+				'longitude' => $this->security->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
 			);
 
 			return in_array( null, $values, true ) ? null : $values;
@@ -243,50 +212,20 @@ class OOMT_IP_Lookup_Module extends OOMT_Module_Base {
 
 		if ( isset( $payload['ip'] ) || isset( $payload['country_name'] ) ) {
 			$values = array(
-				'ip'        => $this->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
-				'country'   => $this->bounded_provider_value( isset( $payload['country_name'] ) ? $payload['country_name'] : ( isset( $payload['country'] ) ? $payload['country'] : null ), __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'region'    => $this->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'city'      => $this->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'isp'       => $this->bounded_provider_value( isset( $payload['org'] ) ? $payload['org'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'asn'       => $this->bounded_provider_value( isset( $payload['asn'] ) ? $payload['asn'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'timezone'  => $this->bounded_provider_value( isset( $payload['timezone'] ) ? $payload['timezone'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
-				'latitude'  => $this->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
-				'longitude' => $this->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
+				'ip'        => $this->security->bounded_provider_value( isset( $payload['ip'] ) ? $payload['ip'] : null, $fallback_ip ),
+				'country'   => $this->security->bounded_provider_value( isset( $payload['country_name'] ) ? $payload['country_name'] : ( isset( $payload['country'] ) ? $payload['country'] : null ), __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'region'    => $this->security->bounded_provider_value( isset( $payload['region'] ) ? $payload['region'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'city'      => $this->security->bounded_provider_value( isset( $payload['city'] ) ? $payload['city'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'isp'       => $this->security->bounded_provider_value( isset( $payload['org'] ) ? $payload['org'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'asn'       => $this->security->bounded_provider_value( isset( $payload['asn'] ) ? $payload['asn'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'timezone'  => $this->security->bounded_provider_value( isset( $payload['timezone'] ) ? $payload['timezone'] : null, __( 'Unavailable', 'oriole-one-master-tools' ) ),
+				'latitude'  => $this->security->bounded_provider_value( isset( $payload['latitude'] ) ? $payload['latitude'] : null, '' ),
+				'longitude' => $this->security->bounded_provider_value( isset( $payload['longitude'] ) ? $payload['longitude'] : null, '' ),
 			);
 
 			return in_array( null, $values, true ) ? null : $values;
 		}
 
 		return null;
-	}
-
-	/**
-	 * Normalize one provider field without retaining oversized data.
-	 *
-	 * @param mixed  $value   Provider value.
-	 * @param string $fallback Missing-value fallback.
-	 * @return string|null
-	 */
-	private function bounded_provider_value( $value, $fallback ) {
-		if ( null === $value ) {
-			return $fallback;
-		}
-
-		if ( ! is_scalar( $value ) ) {
-			return null;
-		}
-
-		$value = (string) $value;
-		return strlen( $value ) <= 4096 ? $value : null;
-	}
-
-	/**
-	 * Get remote request timeout.
-	 *
-	 * @return int
-	 */
-	private function get_http_timeout() {
-		$timeout = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'ip_tools_http_timeout', 8 ) : 8;
-		return max( 3, min( 10, $timeout ) );
 	}
 }

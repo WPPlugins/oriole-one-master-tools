@@ -70,7 +70,25 @@ class OOMT_Security {
 		}
 
 		$blocked = false !== strpos( $ip, ':' )
-			? array( '::/128', '::1/128', '100::/64', '2001:db8::/32', '2001:10::/28', '2001:20::/28', '3fff::/20', 'fc00::/7', 'fe80::/10', 'ff00::/8' )
+			? array(
+				'::/128',
+				'::1/128',
+				'::ffff:0:0:0/96',
+				'64:ff9b::/96',
+				'64:ff9b:1::/48',
+				'100::/64',
+				'2001::/32',
+				'2001:2::/48',
+				'2001:db8::/32',
+				'2001:10::/28',
+				'2001:20::/28',
+				'2002::/16',
+				'3fff::/20',
+				'fc00::/7',
+				'fe80::/10',
+				'fec0::/10',
+				'ff00::/8',
+			)
 			: array( '0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.0.0.0/24', '192.0.2.0/24', '192.88.99.0/24', '192.168.0.0/16', '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/4', '240.0.0.0/4' );
 
 		foreach ( $blocked as $cidr ) {
@@ -245,10 +263,127 @@ class OOMT_Security {
 	}
 
 	/**
+	 * Check whether an IP address matches any configured trusted-proxy range.
+	 *
+	 * @param string $ip      Candidate IP address.
+	 * @param array  $trusted Trusted exact IP addresses or CIDR ranges.
+	 * @return bool
+	 */
+	public function is_trusted_proxy( $ip, $trusted ) {
+		foreach ( $trusted as $range ) {
+			if ( is_string( $range ) && $this->ip_matches_cidr( $ip, trim( $range ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Resolve the client IP address using direct peer or trusted-proxy forwarding.
+	 *
+	 * Forwarding headers are ignored unless REMOTE_ADDR matches an entry returned
+	 * by the `oomt_trusted_proxy_addresses` filter.
+	 *
+	 * @param bool $require_public Whether only globally routable public IPs are accepted.
+	 * @return string Validated IP address, or empty string on failure.
+	 */
+	public function resolve_client_ip( $require_public = false ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The complete value is unslashed, then exact IP-validated before use.
+		$remote = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? trim( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		if ( false === filter_var( $remote, FILTER_VALIDATE_IP ) ) {
+			return '';
+		}
+
+		/**
+		 * Filter exact addresses or CIDRs that are trusted to supply X-Forwarded-For.
+		 *
+		 * @param array $trusted_proxy_addresses Trusted proxy addresses/ranges. Default empty.
+		 */
+		$trusted = apply_filters( 'oomt_trusted_proxy_addresses', array() );
+		$trusted = is_array( $trusted ) ? $trusted : array();
+		if ( ! $this->is_trusted_proxy( $remote, $trusted ) ) {
+			if ( $require_public && ! $this->is_public_ip( $remote ) ) {
+				return '';
+			}
+
+			return $remote;
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The complete header is length/control-character checked and every token must exactly validate as an IP.
+		$header = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && is_string( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) : '';
+		if ( '' === $header || strlen( $header ) > 4096 || preg_match( '/[\x00-\x1F\x7F]/', $header ) ) {
+			return '';
+		}
+
+		$chain   = array_map( 'trim', explode( ',', $header ) );
+		$chain[] = $remote;
+		for ( $index = count( $chain ) - 1; $index >= 0; $index-- ) {
+			$candidate = $chain[ $index ];
+			if ( false === filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+				return '';
+			}
+			if ( $this->is_trusted_proxy( $candidate, $trusted ) ) {
+				continue;
+			}
+
+			if ( $require_public && ! $this->is_public_ip( $candidate ) ) {
+				return '';
+			}
+
+			return $candidate;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Normalize one remote provider scalar value without retaining oversized data.
+	 *
+	 * @param mixed  $value    Provider value.
+	 * @param string $fallback Missing-value fallback.
+	 * @return string|null
+	 */
+	public function bounded_provider_value( $value, $fallback ) {
+		if ( null === $value ) {
+			return $fallback;
+		}
+
+		if ( ! is_scalar( $value ) ) {
+			return null;
+		}
+
+		$value = (string) $value;
+		return strlen( $value ) <= 4096 ? $value : null;
+	}
+
+	/**
+	 * Get the clamped remote HTTP timeout for IP lookup providers.
+	 *
+	 * @return int
+	 */
+	public function get_ip_http_timeout() {
+		$timeout = class_exists( 'OOMT_Admin_Settings' ) ? (int) OOMT_Admin_Settings::get_setting( 'ip_tools_http_timeout', 8 ) : 8;
+		return max( 3, min( 10, $timeout ) );
+	}
+
+	/**
+	 * Send strict no-store cache headers for sensitive AJAX responses.
+	 *
+	 * @return void
+	 */
+	public function send_no_store_headers() {
+		if ( ! headers_sent() ) {
+			header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0' );
+			header( 'Pragma: no-cache' );
+		}
+	}
+
+	/**
 	 * Enforce a per-IP request rate limit using WordPress transients.
 	 *
 	 * Sends a JSON 429 error and exits immediately if the caller has exceeded
-	 * `$max` requests within the `$window`-second sliding window.
+	 * `$max` requests within the `$window`-second fixed window.
 	 *
 	 * @param string $action  Short identifier for the action being rate-limited (e.g. 'dns').
 	 * @param int    $max     Maximum allowed requests per window. Default 30.
@@ -256,12 +391,16 @@ class OOMT_Security {
 	 * @return void
 	 */
 	public function check_rate_limit( $action, $max = 30, $window = 60 ) {
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Used only as HMAC input; sanitizing would create identifier collisions and the raw value is neither stored nor returned.
-		$ip         = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : 'unknown';
+		$ip = $this->resolve_client_ip( false );
+		if ( '' === $ip ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Used only as HMAC input; sanitizing would create identifier collisions and the raw value is neither stored nor returned.
+			$ip = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : 'unknown';
+		}
+
 		$identifier = hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) );
 		$key        = 'oomt_rate_' . sanitize_key( $action ) . '_' . $identifier;
-
-		$count = (int) get_transient( $key );
+		$stored     = get_transient( $key );
+		$count      = is_numeric( $stored ) ? (int) $stored : 0;
 
 		if ( $count >= $max ) {
 			wp_send_json_error(
@@ -270,7 +409,15 @@ class OOMT_Security {
 			);
 		}
 
-		set_transient( $key, $count + 1, $window );
+		$ttl = (int) $window;
+		if ( $count > 0 ) {
+			$timeout = (int) get_option( '_transient_timeout_' . $key, 0 );
+			if ( $timeout > time() ) {
+				$ttl = max( 1, $timeout - time() );
+			}
+		}
+
+		set_transient( $key, $count + 1, $ttl );
 	}
 
 	/**

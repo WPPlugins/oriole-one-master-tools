@@ -73,6 +73,15 @@ class OOMT_Admin_Settings {
 	}
 
 	/**
+	 * Clear the in-request options cache.
+	 *
+	 * @return void
+	 */
+	public static function clear_cache() {
+		self::$options_cache = null;
+	}
+
+	/**
 	 * Get all saved settings merged with defaults.
 	 *
 	 * @return array
@@ -135,6 +144,7 @@ class OOMT_Admin_Settings {
 			'oomt_morse_section',
 			array(
 				'key'         => 'morse_enabled',
+				'label_for'   => 'oomt-morse_enabled',
 				'label'       => __( 'Make the Morse shortcode available on the front end.', 'oriole-one-master-tools' ),
 				'description' => __( 'Disable this to hide the converter output while keeping the plugin active.', 'oriole-one-master-tools' ),
 			)
@@ -148,24 +158,12 @@ class OOMT_Admin_Settings {
 			'oomt_morse_section',
 			array(
 				'key'         => 'morse_default_mode',
+				'label_for'   => 'oomt-morse_default_mode',
 				'options'     => array(
 					'text_to_morse' => __( 'Text to Morse', 'oriole-one-master-tools' ),
 					'morse_to_text' => __( 'Morse to Text', 'oriole-one-master-tools' ),
 				),
 				'description' => __( 'Choose the default direction shown to visitors.', 'oriole-one-master-tools' ),
-			)
-		);
-
-		add_settings_field(
-			'morse_live_preview',
-			__( 'Live preview', 'oriole-one-master-tools' ),
-			array( $this, 'render_checkbox_field' ),
-			'oomt-dashboard-morse',
-			'oomt_morse_section',
-			array(
-				'key'         => 'morse_live_preview',
-				'label'       => __( 'Show the live preview panel by default.', 'oriole-one-master-tools' ),
-				'description' => __( 'Useful for quick feedback while typing.', 'oriole-one-master-tools' ),
 			)
 		);
 
@@ -184,7 +182,8 @@ class OOMT_Admin_Settings {
 			'oomt_subnet_section',
 			array(
 				'key'         => 'subnet_enabled',
-				'label'       => __( 'Enable the subnet calculator shortcode output.', 'oriole-one-master-tools' ),
+				'label_for'   => 'oomt-subnet_enabled',
+				'label'       => __( 'Enable the subnet calculator and subnet divider shortcode output.', 'oriole-one-master-tools' ),
 				'description' => __( 'Turn this off if you only want other tools active.', 'oriole-one-master-tools' ),
 			)
 		);
@@ -197,6 +196,7 @@ class OOMT_Admin_Settings {
 			'oomt_subnet_section',
 			array(
 				'key'         => 'subnet_show_binary',
+				'label_for'   => 'oomt-subnet_show_binary',
 				'label'       => __( 'Show the bit-level explanation by default.', 'oriole-one-master-tools' ),
 				'description' => __( 'Visitors can still control the explanation checkbox on the tool.', 'oriole-one-master-tools' ),
 			)
@@ -210,6 +210,7 @@ class OOMT_Admin_Settings {
 			'oomt_subnet_section',
 			array(
 				'key'         => 'subnet_show_advanced',
+				'label_for'   => 'oomt-subnet_show_advanced',
 				'label'       => __( 'Include advanced subnet details in results.', 'oriole-one-master-tools' ),
 				'description' => __( 'Adds CIDR bits, total addresses, and wildcard mask info.', 'oriole-one-master-tools' ),
 			)
@@ -230,6 +231,7 @@ class OOMT_Admin_Settings {
 			'oomt_cleaner_section',
 			array(
 				'key'         => 'cleaner_enabled',
+				'label_for'   => 'oomt-cleaner_enabled',
 				'label'       => __( 'Enable the text cleaner shortcode output.', 'oriole-one-master-tools' ),
 				'description' => __( 'Disable this to hide the cleaner from visitors.', 'oriole-one-master-tools' ),
 			)
@@ -243,6 +245,7 @@ class OOMT_Admin_Settings {
 			'oomt_cleaner_section',
 			array(
 				'key'         => 'cleaner_remove_html',
+				'label_for'   => 'oomt-cleaner_remove_html',
 				'label'       => __( 'Strip HTML tags by default.', 'oriole-one-master-tools' ),
 				'description' => __( 'Recommended for pasted content from webpages or email.', 'oriole-one-master-tools' ),
 			)
@@ -256,6 +259,7 @@ class OOMT_Admin_Settings {
 			'oomt_cleaner_section',
 			array(
 				'key'         => 'cleaner_remove_inline_css',
+				'label_for'   => 'oomt-cleaner_remove_inline_css',
 				'label'       => __( 'Strip style blocks and CSS fragments by default.', 'oriole-one-master-tools' ),
 				'description' => __( 'Ideal for cleaning copied newsletter or editor markup.', 'oriole-one-master-tools' ),
 			)
@@ -269,6 +273,7 @@ class OOMT_Admin_Settings {
 			'oomt_cleaner_section',
 			array(
 				'key'         => 'cleaner_normalize_whitespace',
+				'label_for'   => 'oomt-cleaner_normalize_whitespace',
 				'label'       => __( 'Condense repeated spaces and line breaks.', 'oriole-one-master-tools' ),
 				'description' => __( 'Keeps output compact and easy to copy.', 'oriole-one-master-tools' ),
 			)
@@ -282,6 +287,7 @@ class OOMT_Admin_Settings {
 			'oomt_cleaner_section',
 			array(
 				'key'         => 'cleaner_special_chars',
+				'label_for'   => 'oomt-cleaner_special_chars',
 				'label'       => __( 'Remove non-standard characters from text by default.', 'oriole-one-master-tools' ),
 				'description' => __( 'Strips any character that is not a letter, number, or common punctuation.', 'oriole-one-master-tools' ),
 			)
@@ -302,6 +308,7 @@ class OOMT_Admin_Settings {
 			'oomt_hash_section',
 			array(
 				'key'         => 'hash_enabled',
+				'label_for'   => 'oomt-hash_enabled',
 				'label'       => __( 'Enable the safe text-only hash generator.', 'oriole-one-master-tools' ),
 				'description' => __( 'This module only hashes text and never accepts file uploads.', 'oriole-one-master-tools' ),
 			)
@@ -315,6 +322,7 @@ class OOMT_Admin_Settings {
 			'oomt_hash_section',
 			array(
 				'key'         => 'hash_default_type',
+				'label_for'   => 'oomt-hash_default_type',
 				'options'     => array(
 					'md5'    => __( 'MD5', 'oriole-one-master-tools' ),
 					'sha1'   => __( 'SHA1', 'oriole-one-master-tools' ),
@@ -340,6 +348,7 @@ class OOMT_Admin_Settings {
 			'oomt_dns_section',
 			array(
 				'key'         => 'dns_enabled',
+				'label_for'   => 'oomt-dns_enabled',
 				'label'       => __( 'Enable the safe DNS record lookup tool.', 'oriole-one-master-tools' ),
 				'description' => __( 'This lookup only uses public DNS record resolution and performs no network scanning.', 'oriole-one-master-tools' ),
 			)
@@ -353,6 +362,7 @@ class OOMT_Admin_Settings {
 			'oomt_dns_section',
 			array(
 				'key'         => 'dns_default_type',
+				'label_for'   => 'oomt-dns_default_type',
 				'options'     => array(
 					'A'     => __( 'A', 'oriole-one-master-tools' ),
 					'AAAA'  => __( 'AAAA', 'oriole-one-master-tools' ),
@@ -386,6 +396,7 @@ class OOMT_Admin_Settings {
 			'oomt_text_compare_section',
 			array(
 				'key'         => 'text_compare_enabled',
+				'label_for'   => 'oomt-text_compare_enabled',
 				'label'       => __( 'Enable the text compare shortcode output.', 'oriole-one-master-tools' ),
 				'description' => __( 'Disable this to hide text comparison output on the front end.', 'oriole-one-master-tools' ),
 			)
@@ -399,6 +410,7 @@ class OOMT_Admin_Settings {
 			'oomt_text_compare_section',
 			array(
 				'key'         => 'text_compare_ignore_whitespace_default',
+				'label_for'   => 'oomt-text_compare_ignore_whitespace_default',
 				'label'       => __( 'Ignore whitespace differences for new comparisons.', 'oriole-one-master-tools' ),
 				'description' => __( 'Visitors can still toggle this option in the tool UI.', 'oriole-one-master-tools' ),
 			)
@@ -412,6 +424,7 @@ class OOMT_Admin_Settings {
 			'oomt_text_compare_section',
 			array(
 				'key'         => 'text_compare_ignore_case_default',
+				'label_for'   => 'oomt-text_compare_ignore_case_default',
 				'label'       => __( 'Ignore uppercase/lowercase differences for new comparisons.', 'oriole-one-master-tools' ),
 				'description' => __( 'Visitors can still toggle this option in the tool UI.', 'oriole-one-master-tools' ),
 			)
@@ -432,6 +445,7 @@ class OOMT_Admin_Settings {
 			'oomt_password_section',
 			array(
 				'key'         => 'password_generator_enabled',
+				'label_for'   => 'oomt-password_generator_enabled',
 				'label'       => __( 'Enable the secure password generator shortcode output.', 'oriole-one-master-tools' ),
 				'description' => __( 'Disable this to hide password generation features on the front end.', 'oriole-one-master-tools' ),
 			)
@@ -445,6 +459,7 @@ class OOMT_Admin_Settings {
 			'oomt_password_section',
 			array(
 				'key'         => 'password_default_length',
+				'label_for'   => 'oomt-password_default_length',
 				'options'     => array(
 					'8'  => __( '8', 'oriole-one-master-tools' ),
 					'12' => __( '12', 'oriole-one-master-tools' ),
@@ -467,6 +482,7 @@ class OOMT_Admin_Settings {
 			'oomt_password_section',
 			array(
 				'key'         => 'password_default_count',
+				'label_for'   => 'oomt-password_default_count',
 				'options'     => array(
 					'1'  => __( '1', 'oriole-one-master-tools' ),
 					'2'  => __( '2', 'oriole-one-master-tools' ),
@@ -486,6 +502,7 @@ class OOMT_Admin_Settings {
 			'oomt_password_section',
 			array(
 				'key'         => 'password_exclude_similar_default',
+				'label_for'   => 'oomt-password_exclude_similar_default',
 				'label'       => __( 'Exclude similar characters like O/0 and l/1 by default.', 'oriole-one-master-tools' ),
 				'description' => __( 'Visitors can still toggle this option in the tool UI.', 'oriole-one-master-tools' ),
 			)
@@ -506,6 +523,7 @@ class OOMT_Admin_Settings {
 			'oomt_public_ip_section',
 			array(
 				'key'         => 'public_ip_enabled',
+				'label_for'   => 'oomt-public_ip_enabled',
 				'label'       => __( 'Enable the public IP detection shortcode output.', 'oriole-one-master-tools' ),
 				'description' => __( 'This tool shows the visitor IP with geo and ISP details.', 'oriole-one-master-tools' ),
 			)
@@ -526,27 +544,9 @@ class OOMT_Admin_Settings {
 			'oomt_ip_lookup_section',
 			array(
 				'key'         => 'ip_lookup_enabled',
+				'label_for'   => 'oomt-ip_lookup_enabled',
 				'label'       => __( 'Enable IP lookup with geo and ISP data.', 'oriole-one-master-tools' ),
 				'description' => __( 'Allows visitors to query public IPv4 and IPv6 addresses safely.', 'oriole-one-master-tools' ),
-			)
-		);
-
-		add_settings_field(
-			'ip_tools_cache_ttl',
-			__( 'Legacy IP cache duration', 'oriole-one-master-tools' ),
-			array( $this, 'render_select_field' ),
-			'oomt-dashboard-ip_lookup',
-			'oomt_ip_lookup_section',
-			array(
-				'key'         => 'ip_tools_cache_ttl',
-				'options'     => array(
-					'60'   => __( '1 minute', 'oriole-one-master-tools' ),
-					'300'  => __( '5 minutes', 'oriole-one-master-tools' ),
-					'600'  => __( '10 minutes', 'oriole-one-master-tools' ),
-					'1800' => __( '30 minutes', 'oriole-one-master-tools' ),
-					'3600' => __( '60 minutes', 'oriole-one-master-tools' ),
-				),
-				'description' => __( 'Retained for settings compatibility. Version 2.1.0 does not persist Public IP or IP Lookup results.', 'oriole-one-master-tools' ),
 			)
 		);
 
@@ -558,6 +558,7 @@ class OOMT_Admin_Settings {
 			'oomt_ip_lookup_section',
 			array(
 				'key'         => 'ip_tools_http_timeout',
+				'label_for'   => 'oomt-ip_tools_http_timeout',
 				'options'     => array(
 					'3'  => __( '3 seconds', 'oriole-one-master-tools' ),
 					'5'  => __( '5 seconds', 'oriole-one-master-tools' ),
@@ -576,6 +577,7 @@ class OOMT_Admin_Settings {
 			'oomt_global_section',
 			array(
 				'key'         => 'global_dark_mode',
+				'label_for'   => 'oomt-global_dark_mode',
 				'label'       => __( 'Use the dark tool theme on the front end.', 'oriole-one-master-tools' ),
 				'description' => __( 'Applies a darker visual treatment to tool cards.', 'oriole-one-master-tools' ),
 			)
@@ -589,6 +591,7 @@ class OOMT_Admin_Settings {
 			'oomt_global_section',
 			array(
 				'key'         => 'global_enable_ajax',
+				'label_for'   => 'oomt-global_enable_ajax',
 				'label'       => __( 'Allow front-end AJAX requests for live tool responses.', 'oriole-one-master-tools' ),
 				'description' => __( 'Disable this if your site needs to temporarily pause tool requests.', 'oriole-one-master-tools' ),
 			)
@@ -602,6 +605,7 @@ class OOMT_Admin_Settings {
 			'oomt_global_section',
 			array(
 				'key'         => 'global_conditional_assets',
+				'label_for'   => 'oomt-global_conditional_assets',
 				'label'       => __( 'Load assets only when a shortcode is rendered.', 'oriole-one-master-tools' ),
 				'description' => __( 'Recommended for performance and WordPress.org review compliance.', 'oriole-one-master-tools' ),
 			)
@@ -619,16 +623,22 @@ class OOMT_Admin_Settings {
 			return self::get_options();
 		}
 
-		check_admin_referer( 'oomt_settings_group-options' );
+		$request_method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] )
+			? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) )
+			: '';
+
+		if ( 'POST' === $request_method && ( ! defined( 'WP_CLI' ) || ! WP_CLI ) ) {
+			check_admin_referer( 'oomt_settings_group-options' );
+		}
 
 		$input = is_array( $input ) ? $input : array();
 
 		// Start from current persisted values so saving one tab never resets another.
 		$output = self::get_options();
 
-		// Map each admin tab to the boolean keys it is responsible for.
+		// Map each admin tab to the boolean keys rendered on that tab.
 		$page_boolean_map = array(
-			'morse'        => array( 'morse_enabled', 'morse_live_preview' ),
+			'morse'        => array( 'morse_enabled' ),
 			'subnet'       => array( 'subnet_enabled', 'subnet_show_binary', 'subnet_show_advanced' ),
 			'cleaner'      => array( 'cleaner_enabled', 'cleaner_remove_html', 'cleaner_remove_inline_css', 'cleaner_normalize_whitespace', 'cleaner_special_chars' ),
 			'hash'         => array( 'hash_enabled' ),
@@ -640,7 +650,7 @@ class OOMT_Admin_Settings {
 			'settings'     => array( 'global_dark_mode', 'global_enable_ajax', 'global_conditional_assets' ),
 		);
 
-		$all_boolean_keys = array_merge( ...array_values( $page_boolean_map ) );
+		$all_boolean_keys = array_merge( array( 'morse_live_preview' ), ...array_values( $page_boolean_map ) );
 
 		// Detect which tab submitted the form via the _page sentinel hidden field.
 		$page         = isset( $input['_page'] ) ? sanitize_key( wp_unslash( $input['_page'] ) ) : '';

@@ -15,17 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class OOMT_Subnet_Module extends OOMT_Module_Base {
 
 	/**
-	 * Constructor.
-	 *
-	 * @param OOMT_Assets   $assets   Assets instance.
-	 * @param OOMT_Security $security Security instance.
-	 */
-	public function __construct( $assets, $security ) {
-		$this->assets   = $assets;
-		$this->security = $security;
-	}
-
-	/**
 	 * Module settings key prefix.
 	 *
 	 * @return string
@@ -50,37 +39,6 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 	 */
 	protected function get_disabled_message(): string {
 		return __( 'The subnet calculator is currently disabled.', 'oriole-one-master-tools' );
-	}
-
-	/**
-	 * Determine whether the module is enabled.
-	 *
-	 * @return bool
-	 */
-	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' ) || (bool) OOMT_Admin_Settings::get_setting( 'subnet_enabled', 1 );
-	}
-
-	/**
-	 * Register module shortcodes.
-	 *
-	 * @return void
-	 */
-	public function register_shortcodes() {
-		add_shortcode( 'oomt_subnet', array( $this, 'render_shortcode' ) );
-	}
-
-	/**
-	 * Render the standalone shortcode.
-	 *
-	 * @return string
-	 */
-	public function render_shortcode() {
-		if ( ! $this->is_enabled() ) {
-			return '<p>' . esc_html( $this->get_disabled_message() ) . '</p>';
-		}
-
-		return $this->render_panel( false );
 	}
 
 	/**
@@ -518,7 +476,7 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 			return new WP_Error( 'oomt_subnet_disabled', __( 'The subnet calculator is currently disabled.', 'oriole-one-master-tools' ) );
 		}
 
-		$network_cidr = sanitize_text_field( $network_cidr );
+		$network_cidr = sanitize_text_field( (string) $network_cidr );
 
 		if ( ! preg_match( '/^\d{1,3}(?:\.\d{1,3}){3}\/(?:[0-9]|[12][0-9]|3[0-2])$/', $network_cidr ) ) {
 			return new WP_Error( 'oomt_invalid_cidr_notation', __( 'Please enter the network in CIDR notation, e.g. 192.168.1.0/24.', 'oriole-one-master-tools' ) );
@@ -570,13 +528,20 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 		$subnet_count_message = sprintf( __( '%1$d subnets created with /%2$d mask. Each subnet supports %3$d usable hosts.', 'oriole-one-master-tools' ), $actual_count, $new_cidr, $usable );
 		$html                .= '<h3>' . esc_html__( 'Subnet Split Results', 'oriole-one-master-tools' ) . '</h3>';
 		$html                .= '<p>' . esc_html( $subnet_count_message ) . '</p>';
-		$html                .= '<table class="oomt-divide-table"><thead><tr>';
-		$html                .= '<th scope="col">' . esc_html__( '#', 'oriole-one-master-tools' ) . '</th>';
-		$html                .= '<th scope="col">' . esc_html__( 'Network (CIDR)', 'oriole-one-master-tools' ) . '</th>';
-		$html                .= '<th scope="col">' . esc_html__( 'First Usable IP', 'oriole-one-master-tools' ) . '</th>';
-		$html                .= '<th scope="col">' . esc_html__( 'Last Usable IP', 'oriole-one-master-tools' ) . '</th>';
-		$html                .= '<th scope="col">' . esc_html__( 'Broadcast IP', 'oriole-one-master-tools' ) . '</th>';
-		$html                .= '<th scope="col">' . esc_html__( 'Usable Hosts', 'oriole-one-master-tools' ) . '</th>';
+		$col_index     = __( '#', 'oriole-one-master-tools' );
+		$col_network   = __( 'Network (CIDR)', 'oriole-one-master-tools' );
+		$col_first     = __( 'First Usable IP', 'oriole-one-master-tools' );
+		$col_last      = __( 'Last Usable IP', 'oriole-one-master-tools' );
+		$col_broadcast = __( 'Broadcast IP', 'oriole-one-master-tools' );
+		$col_hosts     = __( 'Usable Hosts', 'oriole-one-master-tools' );
+
+		$html                .= '<div class="oomt-table-scroll"><table class="oomt-divide-table"><thead><tr>';
+		$html                .= '<th scope="col">' . esc_html( $col_index ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html( $col_network ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html( $col_first ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html( $col_last ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html( $col_broadcast ) . '</th>';
+		$html                .= '<th scope="col">' . esc_html( $col_hosts ) . '</th>';
 		$html                .= '</tr></thead><tbody>';
 
 		$summary_lines = array(
@@ -604,20 +569,23 @@ class OOMT_Subnet_Module extends OOMT_Module_Base {
 				. ' (' . $range['start'] . ' – ' . $range['end'] . ')';
 
 			$html .= '<tr>';
-			$html .= '<td>' . esc_html( (string) ( $i + 1 ) ) . '</td>';
-			$html .= '<td><code>' . esc_html( $net_str . '/' . $new_cidr ) . '</code></td>';
-			$html .= '<td>' . esc_html( $range['start'] ) . '</td>';
-			$html .= '<td>' . esc_html( $range['end'] ) . '</td>';
-			$html .= '<td>' . esc_html( $bcast_str ) . '</td>';
-			$html .= '<td>' . esc_html( (string) $usable ) . '</td>';
+			$html .= '<td data-label="' . esc_attr( $col_index ) . '">' . esc_html( (string) ( $i + 1 ) ) . '</td>';
+			$html .= '<td data-label="' . esc_attr( $col_network ) . '"><code>' . esc_html( $net_str . '/' . $new_cidr ) . '</code></td>';
+			$html .= '<td data-label="' . esc_attr( $col_first ) . '">' . esc_html( $range['start'] ) . '</td>';
+			$html .= '<td data-label="' . esc_attr( $col_last ) . '">' . esc_html( $range['end'] ) . '</td>';
+			$html .= '<td data-label="' . esc_attr( $col_broadcast ) . '">' . esc_html( $bcast_str ) . '</td>';
+			$html .= '<td data-label="' . esc_attr( $col_hosts ) . '">' . esc_html( (string) $usable ) . '</td>';
 			$html .= '</tr>';
 		}
 
-		$html .= '</tbody></table></div>';
+		$html .= '</tbody></table></div></div>';
+
+		$allowed_html               = wp_kses_allowed_html( 'post' );
+		$allowed_html['td']['data-label'] = true;
 
 		return array(
 			'result'  => implode( "\n", $summary_lines ),
-			'html'    => wp_kses_post( $html ),
+			'html'    => wp_kses( $html, $allowed_html ),
 			'subnets' => $subnets,
 			'data'    => array(
 				'new_subnet_mask'    => $new_mask_ip . ' (/' . $new_cidr . ')',

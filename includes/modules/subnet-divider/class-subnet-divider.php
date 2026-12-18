@@ -69,15 +69,6 @@ class OOMT_Subnet_Divider_Module extends OOMT_Module_Base {
 	}
 
 	/**
-	 * Determine whether the module is enabled.
-	 *
-	 * @return bool
-	 */
-	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' ) || (bool) OOMT_Admin_Settings::get_setting( 'subnet_enabled', 1 );
-	}
-
-	/**
 	 * Render the standalone divider panel.
 	 *
 	 * @param bool $embedded Whether shown inside the subnet calculator card.

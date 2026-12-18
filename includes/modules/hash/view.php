@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div class="oomt-tool-card<?php echo esc_attr( ( $embedded ? ' oomt-tool-embedded' : '' ) . $theme_class ); ?>" id="<?php echo esc_attr( $instance_id ); ?>">
 	<div class="oomt-tool-header">
-		<p><?php esc_html_e( 'Generate secure hashes online using popular algorithms including MD5, SHA1, SHA256, and SHA512. This free Hash Generator tool helps developers and cybersecurity professionals create encrypted hash values for password verification, data integrity checks, digital signatures, and security testing quickly and securely.', 'oriole-one-master-tools' ); ?></p>
+		<p><?php esc_html_e( 'Generate text hashes using MD5, SHA1, SHA256, or SHA512 for checksums, data integrity checks, and text-comparison workflows. Note: MD5 and SHA1 are legacy algorithms and are not suitable for password storage or modern cryptographic security.', 'oriole-one-master-tools' ); ?></p>
 	</div>
 
 	<form class="oomt-form oomt-form-scope" data-tool="hash" data-action="oomt_hash_generate" novalidate>

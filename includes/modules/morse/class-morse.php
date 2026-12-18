@@ -73,17 +73,6 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 	);
 
 	/**
-	 * Constructor.
-	 *
-	 * @param OOMT_Assets   $assets   Assets instance.
-	 * @param OOMT_Security $security Security instance.
-	 */
-	public function __construct( $assets, $security ) {
-		$this->assets   = $assets;
-		$this->security = $security;
-	}
-
-	/**
 	 * Module settings key prefix.
 	 *
 	 * @return string
@@ -108,37 +97,6 @@ class OOMT_Morse_Module extends OOMT_Module_Base {
 	 */
 	protected function get_disabled_message(): string {
 		return __( 'The Morse tool is currently disabled.', 'oriole-one-master-tools' );
-	}
-
-	/**
-	 * Determine whether the module is enabled.
-	 *
-	 * @return bool
-	 */
-	public function is_enabled() {
-		return ! class_exists( 'OOMT_Admin_Settings' ) || (bool) OOMT_Admin_Settings::get_setting( 'morse_enabled', 1 );
-	}
-
-	/**
-	 * Register module shortcodes.
-	 *
-	 * @return void
-	 */
-	public function register_shortcodes() {
-		add_shortcode( 'oomt_morse', array( $this, 'render_shortcode' ) );
-	}
-
-	/**
-	 * Render the standalone shortcode.
-	 *
-	 * @return string
-	 */
-	public function render_shortcode() {
-		if ( ! $this->is_enabled() ) {
-			return '<p>' . esc_html( $this->get_disabled_message() ) . '</p>';
-		}
-
-		return $this->render_panel( false );
 	}
 
 	/**

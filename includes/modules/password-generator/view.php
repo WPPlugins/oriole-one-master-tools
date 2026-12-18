@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="oomt-grid two-col">
 			<div>
 				<label for="<?php echo esc_attr( $instance_id . '-length' ); ?>"><?php esc_html_e( 'Password length', 'oriole-one-master-tools' ); ?></label>
-				<input id="<?php echo esc_attr( $instance_id . '-length' ); ?>" type="number" name="length" min="8" max="128" value="<?php echo esc_attr( (string) max( 8, min( 128, (int) $default_length ) ) ); ?>" data-password-length-number="1" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" aria-label="<?php esc_attr_e( 'Password length number input', 'oriole-one-master-tools' ); ?>" />
+				<input id="<?php echo esc_attr( $instance_id . '-length' ); ?>" type="number" name="length" min="8" max="128" value="<?php echo esc_attr( (string) max( 8, min( 128, (int) $default_length ) ) ); ?>" data-password-length-number="1" aria-describedby="<?php echo esc_attr( $instance_id . '-message' ); ?>" />
 			</div>
 			<div>
 				<label for="<?php echo esc_attr( $instance_id . '-count' ); ?>"><?php esc_html_e( 'Generate count', 'oriole-one-master-tools' ); ?></label>
